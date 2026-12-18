@@ -351,7 +351,7 @@
         <div x-show="showConvertedMarkdown">
             <div
                 x-html="convertedContent"
-                class="prose prose-indigo w-full max-w-none overflow-y-auto rounded-b-md border border-gray-300 bg-white p-5 leading-6 shadow-xs"
+                class="prose w-full max-w-none overflow-y-auto rounded-b-md border border-gray-300 bg-white p-5 leading-6 shadow-xs prose-indigo"
                 :style="`height: ${height}; max-width: 100%`"
             ></div>
         </div>
