@@ -17,7 +17,7 @@ abort_if(
 
 Without `FilamentUser` implemented: on `APP_ENV=local` *any* authenticated user gets into every panel (no role/permission check at all); on any other `APP_ENV` (a deployed dev/staging/production environment) *every* user gets a 403 — including admins. The panel silently works on a laptop and is completely locked out the moment it's deployed, with no error pointing at the cause.
 
-`App\Models\User` now implements `FilamentUser::canAccessPanel(Panel $panel): bool`, gating on the `'view admin panel'` permission (seeded in `database/seeders/RolesAndPermissionsSeeder.php`, granted to `moderator`/`administrator`/`super-admin`). This makes access identical across all environments — no more env-conditional Filament default to reason about.
+`App\Models\User` implements `FilamentUser::canAccessPanel(Panel $panel): bool`, gating on the `'view admin panel'` permission (seeded in `database/seeders/RolesAndPermissionsSeeder.php`, granted to `moderator`/`administrator`/`super-admin`), so access is identical in every environment.
 
 If adding more panels (multi-panel Filament apps), remember `canAccessPanel()` receives the `$panel` — check `$panel->getId()` if different panels need different gates.
 

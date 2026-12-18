@@ -5,5 +5,5 @@ paths:
 
 # General
 
-## Boost re-duplicates CLAUDE.md/GEMINI.md guidelines on next sync
-`php artisan boost:install`/`boost:update` (see `GuidelineWriter::write()`) only replaces an existing `<laravel-boost-guidelines>...</laravel-boost-guidelines>` block in place. If a file has no such block — e.g. after de-duping `CLAUDE.md`/`GEMINI.md` down to a one-line `See @AGENTS.md for ...` pointer — Boost appends a brand-new full guidelines block to the end of the file instead of leaving the pointer alone. So the de-duped pointer state does NOT survive a future Boost sync; after any `boost:install`/`boost:update`, re-check `CLAUDE.md`/`GEMINI.md` and re-apply the single-line pointer if a duplicated block has reappeared. `AGENTS.md` is the source of truth and safe to extend (append custom content after the closing `</laravel-boost-guidelines>` tag, not inside it).
+## AGENTS.md is the source of truth; keep custom content outside the Boost block
+`CLAUDE.md` is a one-line `See @AGENTS.md ...` pointer, and `boost:update` leaves it alone. `boost:update` rewrites the `<laravel-boost-guidelines>...</laravel-boost-guidelines>` block in `AGENTS.md` in place, so add custom guidance after the closing tag, never inside it. If a guidelines block ever reappears in `CLAUDE.md` or `GEMINI.md`, replace it with the one-line pointer.
