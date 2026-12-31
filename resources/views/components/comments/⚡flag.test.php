@@ -69,3 +69,17 @@ it('requires a reason to flag a comment', function () {
 
     expect($comment->flags()->count())->toBe(0);
 });
+
+it('warns instead of opening the form when the comment is already flagged', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+    Notification::fake();
+    $moderator = User::factory()->create()->assignRole('moderator');
+    $comment = Comment::factory()->create();
+    $comment->flag($moderator, 'This is not kind at all');
+
+    Livewire::actingAs($moderator)
+        ->test('comments.flag', ['comment' => $comment])
+        ->call('toggleFlagForm')
+        ->assertSet('showFlagForm', false)
+        ->assertNotified('You have already flagged this comment');
+});
