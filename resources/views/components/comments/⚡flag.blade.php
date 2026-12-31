@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Comment;
+use Filament\Notifications\Notification;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
