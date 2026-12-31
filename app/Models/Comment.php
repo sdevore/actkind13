@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\FlagReason;
 use App\Notifications\CommentFlagged;
 use Carbon\Carbon;
 use Database\Factories\CommentFactory;
@@ -74,9 +75,9 @@ class Comment extends Model
         return $this->morphMany(Flag::class, 'flaggable');
     }
 
-    public function flag(User $user, string $reason): Flag|false
+    public function flag(User $user, ?string $reason = null, FlagReason $category = FlagReason::OTHER): Flag|false
     {
-        if (! $user->can('flag comments')) {
+        if (! $user->can('flag', $this)) {
             throw new UnauthorizedException('You are not authorized to flag comments');
         }
         $flag = $this->flags()->firstOrNew([
@@ -85,6 +86,7 @@ class Comment extends Model
         ]);
         if (! $flag->id) {
             $flag->reason = $reason;
+            $flag->category = $category;
             $flag->save();
             $this->user->notify(new CommentFlagged($flag));
 

@@ -69,12 +69,12 @@ test('flagging the same comment twice does not create a second flag or notificat
     Notification::assertNothingSent();
 });
 
-test('users without the flag comments permission cannot flag a comment', function () {
+test('authors cannot flag their own comment', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
     Notification::fake();
     $comment = Comment::factory()->create();
 
-    expect(fn () => $comment->flag(User::factory()->create(), 'Rude'))
+    expect(fn () => $comment->flag($comment->user, 'Rude'))
         ->toThrow(UnauthorizedException::class, 'You are not authorized to flag comments');
 
     expect($comment->flags()->count())->toBe(0);

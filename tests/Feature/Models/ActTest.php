@@ -87,12 +87,12 @@ test('flagging the same act twice does not create a second flag or notification'
     Notification::assertNothingSent();
 });
 
-test('users without the flag acts permission cannot flag an act', function () {
+test('authors cannot flag their own act', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
     Notification::fake();
     $act = Act::factory()->create();
 
-    expect(fn () => $act->flag(User::factory()->create(), 'Not kind'))
+    expect(fn () => $act->flag($act->user, 'Not kind'))
         ->toThrow(UnauthorizedException::class, 'You are not authorized to flag acts');
 
     expect($act->flags()->count())->toBe(0);

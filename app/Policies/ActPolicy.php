@@ -43,13 +43,12 @@ class ActPolicy
         return false;
     }
 
+    /**
+     * Every signed-in member may report someone else's act.
+     */
     public function flag(User $user, Act $act): bool
     {
-        if ($user->can('flag acts')) {
-            return true;
-        }
-
-        return false;
+        return $user->id !== $act->user_id;
     }
 
     /**

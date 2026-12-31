@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ActType;
+use App\Enums\FlagReason;
 use App\Notifications\ActAppreciated;
 use App\Notifications\ActCommented;
 use App\Notifications\ActFlagged;
@@ -130,9 +131,9 @@ class Act extends Model
         return $this->morphMany(Flag::class, 'flaggable');
     }
 
-    public function flag(User $user, string $reason): Flag|false
+    public function flag(User $user, ?string $reason = null, FlagReason $category = FlagReason::OTHER): Flag|false
     {
-        if (! $user->can('flag acts')) {
+        if (! $user->can('flag', $this)) {
             throw new UnauthorizedException('You are not authorized to flag acts');
         }
         $flag = $this->flags()->firstOrNew([
@@ -141,6 +142,7 @@ class Act extends Model
         ]);
         if (! $flag->id) {
             $flag->reason = $reason;
+            $flag->category = $category;
             $flag->save();
             $this->user->notify(new ActFlagged($flag));
 

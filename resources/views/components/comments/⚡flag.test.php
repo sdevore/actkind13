@@ -2,10 +2,13 @@
 
 /** @noinspection ALL */
 
+use App\Enums\FlagReason;
 use App\Models\Comment;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rules\Enum;
 use Livewire\Livewire;
 
 it('renders successfully', function () {
@@ -36,47 +39,68 @@ it('shows a reporter that they have reported a comment', function () {
     Livewire::actingAs($moderator)
         ->test('comments.flag', ['comment' => $comment])
         ->assertDontSee('Reported')
-        ->set('reason', 'This is not kind at all')
+        ->set('category', 'other')
         ->call('save')
         ->assertSee('Reported');
 });
 
-it('does not let members flag a comment', function () {
-    $this->seed(RolesAndPermissionsSeeder::class);
+it('lets any member report someone else\'s comment', function () {
+    Notification::fake();
     $comment = Comment::factory()->create();
 
     Livewire::actingAs(User::factory()->create())
         ->test('comments.flag', ['comment' => $comment])
-        ->set('reason', 'This is not kind at all')
+        ->set('category', 'harassment')
+        ->call('save')
+        ->assertHasNoErrors()
+        ->assertNotified('Thank you. Your report was received.')
+        ->assertSee('Reported');
+
+    expect($comment->flags()->sole())
+        ->category->toBe(FlagReason::HARASSMENT)
+        ->reason->toBeNull();
+});
+
+it('does not let members report their own comment', function () {
+    $comment = Comment::factory()->create();
+
+    Livewire::actingAs($comment->user)
+        ->test('comments.flag', ['comment' => $comment])
+        ->set('category', 'other')
         ->call('save')
         ->assertForbidden();
 
     expect($comment->flags()->count())->toBe(0);
 });
 
-it('lets moderators flag a comment with a reason', function () {
-    $this->seed(RolesAndPermissionsSeeder::class);
-    Notification::fake();
+it('requires a known category to report a comment', function (string $category, string $rule) {
     $comment = Comment::factory()->create();
 
-    Livewire::actingAs(User::factory()->create()->assignRole('moderator'))
+    Livewire::actingAs(User::factory()->create())
         ->test('comments.flag', ['comment' => $comment])
-        ->set('reason', 'This is not kind at all')
+        ->set('category', $category)
         ->call('save')
-        ->assertHasNoErrors();
+        ->assertHasErrors(['category' => $rule]);
 
-    expect($comment->flags()->sole()->reason)->toBe('This is not kind at all');
-});
+    expect($comment->flags()->count())->toBe(0);
+})->with([
+    'missing' => ['', 'required'],
+    'unknown' => ['boring', Enum::class],
+]);
 
-it('requires a reason to flag a comment', function () {
-    $this->seed(RolesAndPermissionsSeeder::class);
+it('limits how many comments a member can report in an hour', function () {
     Notification::fake();
+    $member = User::factory()->create();
+    foreach (range(1, 10) as $attempt) {
+        RateLimiter::hit('report-content:'.$member->id, 3600);
+    }
     $comment = Comment::factory()->create();
 
-    Livewire::actingAs(User::factory()->create()->assignRole('moderator'))
+    Livewire::actingAs($member)
         ->test('comments.flag', ['comment' => $comment])
+        ->set('category', 'other')
         ->call('save')
-        ->assertHasErrors(['reason' => 'required']);
+        ->assertHasErrors('category');
 
     expect($comment->flags()->count())->toBe(0);
 });
