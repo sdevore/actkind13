@@ -6,7 +6,6 @@ use App\Enums\ActType;
 use App\Enums\FlagReason;
 use App\Notifications\ActAppreciated;
 use App\Notifications\ActCommented;
-use App\Notifications\ActFlagged;
 use Carbon\Carbon;
 use Database\Factories\ActFactory;
 use Exception;
@@ -144,7 +143,6 @@ class Act extends Model
             $flag->reason = $reason;
             $flag->category = $category;
             $flag->save();
-            $this->user->notify(new ActFlagged($flag));
 
             return $flag;
         }

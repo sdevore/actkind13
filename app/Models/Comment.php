@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\FlagReason;
-use App\Notifications\CommentFlagged;
 use Carbon\Carbon;
 use Database\Factories\CommentFactory;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -88,7 +87,6 @@ class Comment extends Model
             $flag->reason = $reason;
             $flag->category = $category;
             $flag->save();
-            $this->user->notify(new CommentFlagged($flag));
 
             return $flag;
         }

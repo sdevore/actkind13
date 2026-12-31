@@ -61,7 +61,7 @@ test('deleting an act leaves other acts content untouched', function () {
     $this->assertNotSoftDeleted($otherComment);
 });
 
-test('a moderator flagging an act records the flag and notifies the acts author', function () {
+test('a moderator flagging an act records the flag without telling the author', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
     Notification::fake();
     $moderator = User::factory()->create()->assignRole('moderator');
@@ -72,10 +72,10 @@ test('a moderator flagging an act records the flag and notifies the acts author'
     expect($flag)->toBeInstanceOf(Flag::class)
         ->and($flag->reason)->toBe('Not kind')
         ->and($flag->flagged_user_id)->toBe($act->user_id);
-    Notification::assertSentTo($act->user, ActFlagged::class);
+    Notification::assertNothingSent();
 });
 
-test('flagging the same act twice does not create a second flag or notification', function () {
+test('flagging the same act twice does not create a second flag', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
     $moderator = User::factory()->create()->assignRole('moderator');
     $act = Act::factory()->create();
