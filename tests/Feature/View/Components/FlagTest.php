@@ -28,18 +28,18 @@ it('shows the correct number of flags on a comment with 1 flag added', function 
         ->assertSee('1');
 })->group('components');
 
-it('shows each flagger as an initials avatar instead of a blank image', function (string $component, string $model) {
+it('never renders reporter names or avatars', function (string $component, string $model) {
     Notification::fake();
     $flagger = User::factory()->create(['name' => 'Jane Doe']);
     $flagger->givePermissionTo(Permission::findOrCreate('flag acts'), Permission::findOrCreate('flag comments'));
     $flaggable = $model::factory()->create();
     $flaggable->flag($flagger, 'Inappropriate content');
 
-    Livewire::test($component, [lcfirst(class_basename($model)) => $flaggable->fresh()])
-        ->assertSeeHtml('data-flux-avatar')
-        ->assertSee('JD')
-        ->assertSee('Jane Doe')
-        ->assertDontSeeHtml('<img');
+    Livewire::actingAs($flagger)
+        ->test($component, [lcfirst(class_basename($model)) => $flaggable->fresh()])
+        ->assertSee('Reported')
+        ->assertDontSee('Jane Doe')
+        ->assertDontSeeHtml('data-flux-avatar');
 })->with([
     'act' => ['acts.flag', Act::class],
     'comment' => ['comments.flag', Comment::class],
