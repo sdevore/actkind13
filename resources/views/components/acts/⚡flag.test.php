@@ -7,7 +7,6 @@ use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
-use Spatie\Permission\Models\Permission;
 
 it('renders successfully', function () {
     $act = Act::factory()->create();
@@ -15,21 +14,32 @@ it('renders successfully', function () {
         ->assertStatus(200);
 })->group('components');
 
-it('shows the correct number of flags on an act with 1 flag added', function () {
+it('does not reveal who reported an act or how many did', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
     Notification::fake();
+    $reporter = User::factory()->create(['name' => 'Rosalind Reporter'])->assignRole('moderator');
+    $act = Act::factory()->create();
+    $act->flag($reporter, 'This is not kind at all');
 
-    $user = User::factory()->create();
-    Permission::findOrCreate('flag acts');
-    $user->givePermissionTo('flag acts');
+    Livewire::actingAs(User::factory()->create()->assignRole('moderator'))
+        ->test('acts.flag', ['act' => $act])
+        ->assertDontSee('Rosalind Reporter')
+        ->assertDontSee('Reported');
+});
 
+it('shows a reporter that they have reported an act', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+    Notification::fake();
+    $moderator = User::factory()->create()->assignRole('moderator');
     $act = Act::factory()->create();
 
-    // Directly create a flag or use the flag method
-    $act->flag($user, 'Inappropriate content');
-
-    Livewire::test('acts.flag', ['act' => $act])
-        ->assertSee('1');
-})->group('components');
+    Livewire::actingAs($moderator)
+        ->test('acts.flag', ['act' => $act])
+        ->assertDontSee('Reported')
+        ->set('reason', 'This is not kind at all')
+        ->call('save')
+        ->assertSee('Reported');
+});
 
 it('does not let members flag a act', function () {
     $this->seed(RolesAndPermissionsSeeder::class);

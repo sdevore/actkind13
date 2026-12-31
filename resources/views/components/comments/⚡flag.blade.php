@@ -12,8 +12,6 @@ new class extends Component
     #[Validate('required|min:5|max:255')]
     public string $reason = '';
 
-    public bool $showNames = true;
-
     public bool $showFlagForm = false;
 
     public string $classes = 'border-1 rounded border  p-4';
@@ -28,18 +26,21 @@ new class extends Component
 
     public function toggleFlagForm(): void
     {
-        // search act->flags for one made by the current user
-        if (
-            $this->comment->flags->some(function ($flag) {
-                return $flag->user_id === auth()->id();
-            })
-        ) {
+        if ($this->hasReported()) {
             $this->showFlagForm = false;
             Notification::make()->title('You have already flagged this comment')->warning()->send();
 
             return;
         }
         $this->showFlagForm = ! $this->showFlagForm;
+    }
+
+    /**
+     * Reporters stay confidential, so the site only ever tells members about their own report.
+     */
+    public function hasReported(): bool
+    {
+        return $this->comment->flags()->where('user_id', auth()->id())->exists();
     }
 };
 ?>
@@ -49,7 +50,9 @@ new class extends Component
         <button wire:click="toggleFlagForm" class="btn btn-sm">
             <x-icon name="fas-flag" class="mr-2 h-4 w-4" />
         </button>
-        {{ $comment->flags->count() > 0 ? $comment->flags->count() : '' }}
+        @if ($this->hasReported())
+            <span class="ml-2 text-sm">Reported</span>
+        @endif
         @if ($showFlagForm)
             <div wire:transition>
                 <form wire:submit="save">
@@ -59,23 +62,6 @@ new class extends Component
                     <x-controls.primary-button type="save">Flag Comment</x-controls.primary-button>
                 </form>
             </div>
-        @endif
-
-        @if ($showNames)
-            <span class="ml-2 flex items-center space-x-1">
-                @foreach ($comment->flags as $flag)
-                    <span class="flex items-center">
-                        <flux:avatar
-                            size="xs"
-                            circle
-                            :name="$flag->user->name"
-                            :initials="$flag->user->initials()"
-                            class="mr-1"
-                        />
-                        {{ $flag->user->name }}
-                    </span>
-                @endforeach
-            </span>
         @endif
     </span>
 </div>
