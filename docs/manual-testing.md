@@ -105,14 +105,14 @@ php artisan test-accounts:remove
 
 ### Hiding and the report queue (SCI-147, 150)
 
-- [ ] **[Staging]** Third report from a different member hides the item, and moderators get an "Urgent" email
-- [ ] **[Staging]** A single report from a moderator hides it at once
-- [ ] **[Staging]** Hidden item is gone from lists and its page for guests and members (guest pages may be cached for 5 minutes)
-- [ ] **[Staging]** Author still sees it, with "Only you can see this", the reason and the appeal address
-- [ ] **[Staging]** Flags list shows one row per item, open ones first; the Open/Reviewed filter works
-- [ ] **[Staging]** Viewing a report shows the item, author, inviter, all reports on it and earlier reports about the member
-- [ ] **[Staging]** Hide with a reason and internal note: reports are closed, and members never see the note
-- [ ] **[Staging]** Dismiss, and Restore item: the item is visible again, and it takes three new reports to hide it again
+- [x] **[Staging]** Third report from a different member hides the item, and moderators get an "Urgent" email
+- [x] **[Staging]** A single report from a moderator hides it at once
+- [x] **[Staging]** Hidden item is gone from lists and its page for guests and members (guest pages may be cached for 5 minutes)
+- [x] **[Staging]** Author still sees it, with "Only you can see this", the reason and the appeal address
+- [x] **[Staging]** Flags list shows one row per item, open ones first; the Open/Reviewed filter works
+- [x] **[Staging]** Viewing a report shows the item, author, inviter, all reports on it and earlier reports about the member
+- [x] **[Staging]** Hide with a reason and internal note: reports are closed, and members never see the note
+- [x] **[Staging]** Dismiss, and Restore item: the item is visible again, and it takes three new reports to hide it again
 
 ### Suspending and closing accounts (SCI-149, 170)
 
@@ -120,7 +120,7 @@ php artisan test-accounts:remove
 - [x] **[Staging]** Suspended member cannot create or edit acts or comments, or report
 - [x] **[Staging]** Lift suspension restores posting
 - [x] **[Staging]** A moderator can suspend but is not offered "Permanent" or "Close account"; staff cannot act on someone of equal or higher rank
-- [x] **[Staging]** Close an account: member is signed out everywhere and cannot sign in, reset the password or register again
+- [ ] **[Staging]** Close an account: member is signed out everywhere and cannot sign in, reset the password or register again
 - [x] **[Staging]** "Also hide their acts and comments" hides them; Reopen brings back exactly those
 - [x] **[Staging]** A reported, suspended or closed member cannot delete themselves (settings shows the email route), and an admin cannot delete them either
 
