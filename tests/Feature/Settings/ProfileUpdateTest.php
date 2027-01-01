@@ -1,7 +1,9 @@
 <?php
 
 use App\Livewire\Settings\Profile;
+use App\Models\Act;
 use App\Models\User;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 
 test('profile page is displayed', function () {
@@ -74,3 +76,22 @@ test('correct password must be provided to delete account', function () {
 
     expect($user->fresh())->not->toBeNull();
 });
+
+test('a member with a moderation record cannot delete their account', function (Closure $record) {
+    Notification::fake();
+    $user = User::factory()->create();
+    $record($user);
+
+    $this->actingAs($user->fresh());
+
+    Livewire::test('settings.delete-user-form')
+        ->assertSee('cannot be deleted here')
+        ->set('password', 'password')
+        ->call('deleteUser')
+        ->assertForbidden();
+
+    expect($user->fresh())->not->toBeNull();
+})->with([
+    'reported' => [fn (User $user) => Act::factory()->create(['user_id' => $user->id])->flag(User::factory()->create())],
+    'suspended' => [fn (User $user) => $user->suspend(User::factory()->create(), now()->addDay(), 'Spam')],
+]);
