@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Flags\Pages;
 
+use App\Filament\Actions\AccountActions;
 use App\Filament\Actions\ModerationActions;
 use App\Filament\Resources\Flags\FlagResource;
 use Filament\Actions\EditAction;
@@ -16,6 +17,7 @@ class ViewFlag extends ViewRecord
         return [
             ModerationActions::hide(),
             ModerationActions::dismiss(),
+            ...AccountActions::all(),
             EditAction::make(),
         ];
     }

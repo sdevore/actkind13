@@ -55,6 +55,8 @@ new class extends Component implements HasSchemas
 
     public function create(): void
     {
+        $this->authorize('create', Act::class);
+
         $data = $this->form->getState();
         $data['user_id'] = auth()->id();
         if (empty($data['description'])) {

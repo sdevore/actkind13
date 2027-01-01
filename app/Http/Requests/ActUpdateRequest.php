@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\ActType;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class ActUpdateRequest extends FormRequest
@@ -13,7 +14,9 @@ class ActUpdateRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user() && $this->user()->can('update', $this->act);
+        Gate::authorize('update', $this->act);
+
+        return true;
     }
 
     /**

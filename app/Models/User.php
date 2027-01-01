@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Concerns\Restrictable;
 use App\Enums\StaffRole;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Carbon\Carbon;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,10 +24,16 @@ use Spatie\Permission\Traits\HasRoles;
 /**
  * @property Carbon|null $terms_accepted_at
  * @property string|null $terms_version
+ * @property Carbon|null $suspended_at
+ * @property Carbon|null $suspended_until
+ * @property string|null $suspension_reason
+ * @property Carbon|null $closed_at
+ * @property string|null $closed_reason
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'email_verified_at',
-    'two_factor_confirmed_at', 'flag_ct', 'terms_accepted_at', 'terms_version'])]
+    'two_factor_confirmed_at', 'flag_ct', 'terms_accepted_at', 'terms_version',
+    'suspended_at', 'suspended_until', 'suspension_reason', 'suspended_by', 'closed_at', 'closed_reason', 'closed_by'])]
 class User extends Authenticatable implements FilamentUser
 {
     use HasApiTokens;
@@ -34,6 +42,7 @@ class User extends Authenticatable implements FilamentUser
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
     use HasRoles;
+    use Restrictable;
 
     /**
      * Get the attributes that should be cast.
@@ -51,7 +60,18 @@ class User extends Authenticatable implements FilamentUser
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->can('view admin panel');
+        return ! $this->isClosed() && $this->can('view admin panel');
+    }
+
+    /**
+     * A closed account cannot get back in by resetting its password. It is skipped silently, so the reset form
+     * does not reveal which accounts are closed.
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        if (! $this->isClosed()) {
+            $this->notify(new ResetPassword($token));
+        }
     }
 
     public function sendInvitation(Invitation $invitation, ?int $userId = null): Invitation

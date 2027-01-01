@@ -124,6 +124,7 @@ class Flag extends Model
         $minimumRole = StaffRole::tryFrom(config('moderation.alert_minimum_role')) ?? StaffRole::MODERATOR;
 
         $recipients = User::query()
+            ->whereNull('closed_at')
             ->whereHas('roles', fn (Builder $query) => $query->whereIn('name', $minimumRole->andAbove()))
             ->get();
 

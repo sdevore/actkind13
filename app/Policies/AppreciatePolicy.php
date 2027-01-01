@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Models\Act;
 use App\Models\Appreciate;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 class AppreciatePolicy
 {
@@ -27,8 +28,12 @@ class AppreciatePolicy
     /**
      * Determine whether the user can create a model for the given act.
      */
-    public function create(User $user, Act $act): bool
+    public function create(User $user, Act $act): bool|Response
     {
+        if ($message = $user->restrictionMessage()) {
+            return Response::deny($message);
+        }
+
         return $user->id !== $act->user_id;
     }
 

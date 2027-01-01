@@ -3,7 +3,9 @@
         <h3 class="mb-4 text-center text-lg leading-tight font-semibold text-gray-800 dark:text-gray-200">
             Add your Act of Kindness
         </h3>
-        <livewire:acts.create class="mx-auto w-5/6 md:w-3/4 lg:w-1/2" />
+        @can('create', App\Models\Act::class)
+            <livewire:acts.create class="mx-auto w-5/6 md:w-3/4 lg:w-1/2" />
+        @endcan
     </section>
     @if ($acts->count())
         <section>

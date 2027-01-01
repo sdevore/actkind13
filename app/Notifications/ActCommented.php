@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Comment;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -28,7 +29,7 @@ class ActCommented extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return $notifiable instanceof User && $notifiable->isClosed() ? [] : ['mail'];
     }
 
     /**

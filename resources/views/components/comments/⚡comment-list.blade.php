@@ -34,9 +34,9 @@ new class extends Component
 ?>
 
 <div>
-    @auth
+    @can('create', App\Models\Comment::class)
         <livewire:acts.add-comment :act="$act" @saved="updateComments" />
-    @endauth
+    @endcan
 
     <h5 class="text-md font-bold dark:text-slate-200">Comments</h5>
     @forelse ($comments as $comment)

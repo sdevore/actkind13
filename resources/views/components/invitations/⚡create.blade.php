@@ -42,6 +42,8 @@ new class extends Component implements HasSchemas
 
     public function create(): void
     {
+        $this->authorize('create', Invitation::class);
+
         $data = $this->form->getState();
 
         $record = Invitation::make($data);

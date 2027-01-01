@@ -40,6 +40,8 @@ class SkipSessionForCookielessGuests
                 StartSession::class,
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
+                // The web group's copy of this has already run, before there was a session to check.
+                EnsureAccountIsOpen::class,
             ])
             ->then($next);
     }

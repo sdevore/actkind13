@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Appreciate;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 
 class AppreciateStoreRequest extends FormRequest
 {
@@ -12,7 +13,9 @@ class AppreciateStoreRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user() && $this->user()->can('create', [Appreciate::class, $this->route('act')]);
+        Gate::authorize('create', [Appreciate::class, $this->route('act')]);
+
+        return true;
     }
 
     /**

@@ -26,9 +26,36 @@ class UserPolicy
         return $this->managesUsers($user);
     }
 
+    /**
+     * Deleting erases a member's posts and the reports about them, so a member with a moderation record can
+     * only be closed.
+     */
     public function delete(User $user, User $model): bool
     {
-        return $this->managesUsers($user);
+        return $this->managesUsers($user)
+            && ! $model->isClosed()
+            && $model->suspended_at === null
+            && ! $model->reportsReceived()->withTrashed()->exists();
+    }
+
+    /**
+     * Staff may only act on people ranked below them. A permanent suspension takes an administrator.
+     */
+    public function suspend(User $user, User $model): bool
+    {
+        return $user->isModerator()
+            && $user->staffRank() > $model->staffRank()
+            && (! $model->isSuspendedPermanently() || $this->managesUsers($user));
+    }
+
+    public function suspendPermanently(User $user, User $model): bool
+    {
+        return $this->managesUsers($user) && $this->suspend($user, $model);
+    }
+
+    public function close(User $user, User $model): bool
+    {
+        return $this->managesUsers($user) && $user->staffRank() > $model->staffRank();
     }
 
     public function deleteAny(User $user): bool

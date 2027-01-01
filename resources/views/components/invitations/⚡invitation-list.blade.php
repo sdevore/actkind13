@@ -47,6 +47,7 @@ new class extends Component implements HasActions, HasSchemas, HasTable
                     ->requiresConfirmation()
                     ->button()
                     ->color('primary')
+                    ->authorize(fn (Invitation $invitation): bool => auth()->user()->can('update', $invitation))
                     ->action(function (Invitation $invitation) {
                         $invitation->send(shouldQueue: false);
                         Notification::make()
