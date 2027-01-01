@@ -2,11 +2,11 @@
 
 namespace App\Concerns;
 
+use App\Actions\ReportContent;
 use App\Enums\FlagReason;
 use App\Models\Act;
 use App\Models\Comment;
 use Filament\Notifications\Notification;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 
@@ -15,8 +15,6 @@ use Livewire\Attributes\Computed;
  */
 trait ReportsContent
 {
-    private const int REPORTS_PER_HOUR = 10;
-
     public string $category = '';
 
     public string $reason = '';
@@ -25,7 +23,7 @@ trait ReportsContent
 
     abstract protected function reportable(): Act|Comment;
 
-    public function save(): void
+    public function save(ReportContent $reports): void
     {
         $this->authorize('flag', $this->reportable());
 
@@ -34,24 +32,20 @@ trait ReportsContent
             'reason' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $rateLimitKey = 'report-content:'.auth()->id();
-
-        if (RateLimiter::tooManyAttempts($rateLimitKey, self::REPORTS_PER_HOUR)) {
+        if ($reports->hasReachedLimit(auth()->user())) {
             $this->addError('category', __('You have sent a lot of reports. Please try again later.'));
 
             return;
         }
 
-        $flag = $this->reportable()->flag(auth()->user(), $this->reason ?: null, FlagReason::from($this->category));
+        $isNew = $reports->report(auth()->user(), $this->reportable(), FlagReason::from($this->category), $this->reason ?: null);
 
         $this->showFlagForm = false;
         unset($this->hasReported);
 
-        if ($flag === false) {
+        if (! $isNew) {
             return;
         }
-
-        RateLimiter::hit($rateLimitKey, 3600);
 
         Notification::make()->title(__('Thank you. Your report was received.'))->success()->send();
     }

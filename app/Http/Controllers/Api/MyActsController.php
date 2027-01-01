@@ -18,6 +18,7 @@ class MyActsController extends Controller
         $query = $request->user()
             ->acts()
             ->with(['user', 'appreciates'])
+            ->withOwnReport($request->user())
             ->withEngagementCounts()
             ->newestFirst();
 

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\Hideable;
+use App\Concerns\TracksOwnReport;
 use App\Enums\FlagReason;
 use Carbon\Carbon;
 use Database\Factories\CommentFactory;
@@ -31,7 +32,7 @@ use Illuminate\Validation\UnauthorizedException;
 class Comment extends Model
 {
     /** @use HasFactory<CommentFactory> */
-    use HasFactory, Hideable, SoftDeletes;
+    use HasFactory, Hideable, SoftDeletes, TracksOwnReport;
 
     /**
      * The attributes that are mass assignable.

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\Hideable;
+use App\Concerns\TracksOwnReport;
 use App\Enums\ActType;
 use App\Enums\FlagReason;
 use App\Notifications\ActAppreciated;
@@ -37,7 +38,7 @@ use Illuminate\Validation\UnauthorizedException;
 class Act extends Model
 {
     /** @use HasFactory<ActFactory> */
-    use HasFactory, Hideable, SoftDeletes;
+    use HasFactory, Hideable, SoftDeletes, TracksOwnReport;
 
     /**
      * The attributes that are mass assignable.

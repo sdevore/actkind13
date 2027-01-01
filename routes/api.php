@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\Api\ActAppreciationsController;
 use App\Http\Controllers\Api\ActCommentsController;
+use App\Http\Controllers\Api\ActReportsController;
 use App\Http\Controllers\Api\ActsController;
 use App\Http\Controllers\Api\AppreciationsController;
+use App\Http\Controllers\Api\CommentReportsController;
 use App\Http\Controllers\Api\CommentsController;
 use App\Http\Controllers\Api\Guest\ActsController as GuestActsController;
 use App\Http\Controllers\Api\LogoutController;
@@ -59,6 +61,8 @@ Route::name('api.')->group(function () {
                                 ->name('appreciations.store');
                             Route::post('/comments', [ActCommentsController::class, 'store'])
                                 ->name('comments.store');
+                            Route::post('/reports', [ActReportsController::class, 'store'])
+                                ->name('reports.store');
                         });
 
                     Route::prefix('comments')
@@ -68,6 +72,9 @@ Route::name('api.')->group(function () {
                             Route::match(['put', 'patch'], '/{comment}', 'update')->name('update');
                             Route::delete('/{comment}', 'destroy')->name('destroy');
                         });
+
+                    Route::post('/comments/{comment}/reports', [CommentReportsController::class, 'store'])
+                        ->name('comments.reports.store');
 
                     Route::delete('/appreciations/{appreciation}', [AppreciationsController::class, 'destroy'])
                         ->name('appreciations.destroy');

@@ -26,6 +26,7 @@ class ActsController extends Controller
         $query = Act::query()
             ->visibleTo($request->user())
             ->with(['user', 'appreciates'])
+            ->withOwnReport($request->user())
             ->withEngagementCounts()
             ->newestFirst();
 
@@ -46,8 +47,8 @@ class ActsController extends Controller
         $act->load([
             'user',
             'appreciates.user',
-            'comments' => fn (HasMany $query) => $query->visibleTo($request->user())->with('user'),
-        ])->loadCount(Act::engagementCounts());
+            'comments' => fn (HasMany $query) => $query->visibleTo($request->user())->withOwnReport($request->user())->with('user'),
+        ])->loadCount(Act::engagementCounts())->loadOwnReport($request->user());
 
         return ActResource::make($act);
     }
