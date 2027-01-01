@@ -116,45 +116,45 @@ php artisan test-accounts:remove
 
 ### Suspending and closing accounts (SCI-149, 170)
 
-- [ ] **[Staging]** Suspend for 1 day: member gets an email and a notice with date, reason and appeal address
-- [ ] **[Staging]** Suspended member cannot create or edit acts or comments, or report
-- [ ] **[Staging]** Lift suspension restores posting
-- [ ] **[Staging]** A moderator can suspend but is not offered "Permanent" or "Close account"; staff cannot act on someone of equal or higher rank
-- [ ] **[Staging]** Close an account: member is signed out everywhere and cannot sign in, reset the password or register again
-- [ ] **[Staging]** "Also hide their acts and comments" hides them; Reopen brings back exactly those
-- [ ] **[Staging]** A reported, suspended or closed member cannot delete themselves (settings shows the email route), and an admin cannot delete them either
+- [x] **[Staging]** Suspend for 1 day: member gets an email and a notice with date, reason and appeal address
+- [x] **[Staging]** Suspended member cannot create or edit acts or comments, or report
+- [x] **[Staging]** Lift suspension restores posting
+- [x] **[Staging]** A moderator can suspend but is not offered "Permanent" or "Close account"; staff cannot act on someone of equal or higher rank
+- [x] **[Staging]** Close an account: member is signed out everywhere and cannot sign in, reset the password or register again
+- [x] **[Staging]** "Also hide their acts and comments" hides them; Reopen brings back exactly those
+- [x] **[Staging]** A reported, suspended or closed member cannot delete themselves (settings shows the email route), and an admin cannot delete them either
 
 ### Blocking (SCI-155)
 
 - **[Both]** Block a member from their act or comment; a confirmation is asked for
-  - [ ] Staging
+  - [x] Staging
   - [ ] Production
-- [ ] **[Staging]** Their acts and comments disappear for the blocker, and their act pages do not open
-- [ ] **[Staging]** The blocked member cannot comment on or appreciate the blocker's acts, and is not told about the block
-- [ ] **[Staging]** Settings, Blocked members lists them; Unblock restores everything
+- [x] **[Staging]** Their acts and comments disappear for the blocker, and their act pages do not open
+- [x] **[Staging]** The blocked member cannot comment on or appreciate the blocker's acts, and is not told about the block
+- [x] **[Staging]** Settings, Blocked members lists them; Unblock restores everything
 
 ### Deleting your own account (SCI-156)
 
-- [ ] **[Staging]** Delete with "Delete them with my account": account, acts, comments and appreciations are gone, and a confirmation email arrives
-- [ ] **[Staging]** Delete with "Keep them, without my name": posts remain as "Former member"; the old login fails
-- [ ] **[Staging]** Wrong password is refused
+- [x] **[Staging]** Delete with "Delete them with my account": account, acts, comments and appreciations are gone, and a confirmation email arrives
+- [x] **[Staging]** Delete with "Keep them, without my name": posts remain as "Former member"; the old login fails
+- [x] **[Staging]** Wrong password is refused
 - **[Both]** Privacy Policy wording about deletion is correct
-  - [ ] Staging
+  - [x] Staging
   - [ ] Production
 
 ### Keeping banned members out (SCI-157, admin screens not yet seen in a browser)
 
-- [ ] **[Staging]** Close an account: an entry appears under Banned Emails with reason, inviter and expiry, and no address or name
-- [ ] **[Staging]** Searching the full address finds the entry; a partial address does not
-- [ ] **[Staging]** Registering with that address, a different capitalisation, or a `+tag` version says the email has already been taken
-- [ ] **[Staging]** No invitation email is sent to that address (the screen may still report success; note if it does)
-- [ ] **[Staging]** Delete a suspended member: their address is recorded. Delete a member with no record: it is not
-- [ ] **[Staging]** Reopen the account, or Remove the entry: the address can register again
-- [ ] **[Staging]** Only administrators can see and remove entries
-- [ ] **[Staging]** "Stop invitations": member cannot send any, and their unused codes stop working. "Allow invitations" undoes it
-- [ ] **[Staging]** "Invited by" on a report and "Banned invitees" in Users show the right counts
+- [x] **[Staging]** Close an account: an entry appears under Banned Emails with reason, inviter and expiry, and no address or name
+- [x] **[Staging]** Searching the full address finds the entry; a partial address does not
+- [x] **[Staging]** Registering with that address, a different capitalisation, or a `+tag` version says the email has already been taken
+- [x] **[Staging]** No invitation email is sent to that address (the screen may still report success; note if it does)
+- [x] **[Staging]** Delete a suspended member: their address is recorded. Delete a member with no record: it is not
+- [x] **[Staging]** Reopen the account, or Remove the entry: the address can register again
+- [x] **[Staging]** Only administrators can see and remove entries
+- [x] **[Staging]** "Stop invitations": member cannot send any, and their unused codes stop working. "Allow invitations" undoes it
+- [x] **[Staging]** "Invited by" on a report and "Banned invitees" in Users show the right counts
 - **[Both]** Privacy Policy mentions the two-year record (production after release)
-  - [ ] Staging
+  - [x] Staging
   - [ ] Production
 
 ## iOS
