@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\ActCommentsController;
 use App\Http\Controllers\Api\ActReportsController;
 use App\Http\Controllers\Api\ActsController;
 use App\Http\Controllers\Api\AppreciationsController;
+use App\Http\Controllers\Api\BlocksController;
 use App\Http\Controllers\Api\CommentReportsController;
 use App\Http\Controllers\Api\CommentsController;
 use App\Http\Controllers\Api\Guest\ActsController as GuestActsController;
@@ -75,6 +76,12 @@ Route::name('api.')->group(function () {
 
                     Route::post('/comments/{comment}/reports', [CommentReportsController::class, 'store'])
                         ->name('comments.reports.store');
+
+                    Route::controller(BlocksController::class)->group(function () {
+                        Route::get('/blocks', 'index')->name('blocks.index');
+                        Route::post('/users/{user}/block', 'store')->name('users.block.store');
+                        Route::delete('/users/{user}/block', 'destroy')->name('users.block.destroy');
+                    });
 
                     Route::delete('/appreciations/{appreciation}', [AppreciationsController::class, 'destroy'])
                         ->name('appreciations.destroy');

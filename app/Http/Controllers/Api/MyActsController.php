@@ -19,7 +19,7 @@ class MyActsController extends Controller
             ->acts()
             ->with(['user', 'appreciates'])
             ->withOwnReport($request->user())
-            ->withEngagementCounts()
+            ->withEngagementCounts($request->user())
             ->newestFirst();
 
         return ActResource::collection($request->paginate($query, defaultPerPage: 20));

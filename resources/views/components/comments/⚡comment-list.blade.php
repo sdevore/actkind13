@@ -34,7 +34,7 @@ new class extends Component
 ?>
 
 <div>
-    @can('create', App\Models\Comment::class)
+    @can('comment', $act)
         <livewire:acts.add-comment :act="$act" @saved="updateComments" />
     @endcan
 
@@ -53,6 +53,15 @@ new class extends Component
             @can('flag', $comment)
                 <livewire:comments.flag :comment="$comment" :wire:key="'flag-comment-'.$comment->id" />
             @endcan
+            @auth
+                @can('block', $comment->user)
+                    <livewire:members.block
+                        :member="$comment->user"
+                        :return-to="route('acts.show', $act)"
+                        :wire:key="'block-'.$comment->id"
+                    />
+                @endcan
+            @endauth
         </div>
     @empty
         <div class="my-4 bg-white p-4 shadow-sm sm:rounded-lg dark:bg-gray-800/30 dark:text-slate-200">

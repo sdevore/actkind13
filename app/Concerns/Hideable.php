@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Notifications\ReportReceived;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /**
  * Hiding takes an act or comment away from everyone but its author without deleting it. It is separate from
@@ -30,11 +31,20 @@ trait Hideable
      */
     public function isViewableBy(?User $user): bool
     {
-        return ! $this->isHidden() || ($user !== null && ($user->id === $this->user_id || $user->isModerator()));
+        if ($user !== null && ($user->id === $this->user_id || $user->isModerator())) {
+            return true;
+        }
+
+        if ($this->isHidden()) {
+            return false;
+        }
+
+        return $user === null || ! $user->blockedMembers()->whereKey($this->user_id)->exists();
     }
 
     /**
-     * What belongs in a list for this user: everything that is not hidden, plus their own.
+     * What belongs in a list for this user: everything that is not hidden, plus their own, less what members
+     * they have blocked posted.
      *
      * @param  Builder<static>  $query
      */
@@ -48,6 +58,22 @@ trait Hideable
                 $query->orWhere($query->qualifyColumn('user_id'), $user->id);
             }
         });
+
+        $this->withoutBlocked($query, $user);
+    }
+
+    /**
+     * @param  Builder<static>  $query
+     */
+    #[Scope]
+    protected function withoutBlocked(Builder $query, ?User $user): void
+    {
+        if ($user !== null) {
+            $query->whereNotIn(
+                $query->qualifyColumn('user_id'),
+                fn (QueryBuilder $blocks) => $blocks->select('blocked_id')->from('blocks')->where('blocker_id', $user->id),
+            );
+        }
     }
 
     /**

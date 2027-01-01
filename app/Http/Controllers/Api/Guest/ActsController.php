@@ -21,7 +21,7 @@ class ActsController extends Controller
         $query = Act::query()
             ->visibleTo($request->user('sanctum'))
             ->withOwnReport($request->user('sanctum'))
-            ->withEngagementCounts()
+            ->withEngagementCounts($request->user('sanctum'))
             ->newestFirst();
 
         if ($request->user('sanctum')) {
@@ -35,6 +35,6 @@ class ActsController extends Controller
     {
         abort_unless($act->isViewableBy($request->user('sanctum')), 404);
 
-        return ActResource::make($act->loadCount(Act::engagementCounts())->loadOwnReport($request->user('sanctum')));
+        return ActResource::make($act->loadCount(Act::engagementCounts($request->user('sanctum')))->loadOwnReport($request->user('sanctum')));
     }
 }

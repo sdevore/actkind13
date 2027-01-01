@@ -13,7 +13,7 @@ class ActsController extends Controller
     {
         $query = Act::query()
             ->visibleTo($request->user())
-            ->withEngagementCounts()
+            ->withEngagementCounts($request->user())
             ->newestFirst();
 
         if ($request->user()) {
@@ -30,7 +30,7 @@ class ActsController extends Controller
         $query = $request->user()
             ->acts()
             ->with(['user', 'appreciates'])
-            ->withEngagementCounts()
+            ->withEngagementCounts($request->user())
             ->newestFirst();
 
         $acts = $request->paginate($query, defaultPerPage: 20);

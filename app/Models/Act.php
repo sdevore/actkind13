@@ -118,19 +118,22 @@ class Act extends Model
 
     /** @param Builder<Act> $query */
     #[Scope]
-    protected function withEngagementCounts(Builder $query): void
+    protected function withEngagementCounts(Builder $query, ?User $viewer = null): void
     {
-        $query->withCount(self::engagementCounts());
+        $query->withCount(self::engagementCounts($viewer));
     }
 
     /**
-     * Counts shown beside an act. Hidden comments do not count.
+     * Counts shown beside an act. Hidden comments do not count, nor do comments by members the viewer blocked.
      *
      * @return array<int|string, mixed>
      */
-    public static function engagementCounts(): array
+    public static function engagementCounts(?User $viewer = null): array
     {
-        return ['appreciates', 'comments' => fn (Builder $query) => $query->whereNull('hidden_at')];
+        return [
+            'appreciates',
+            'comments' => fn (Builder $query) => $query->whereNull('hidden_at')->scopes(['withoutBlocked' => [$viewer]]),
+        ];
     }
 
     /** @param Builder<Act> $query */

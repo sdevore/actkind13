@@ -34,6 +34,10 @@ class AppreciatePolicy
             return Response::deny($message);
         }
 
+        if ($act->user->hasBlocked($user)) {
+            return Response::deny(__('You cannot appreciate this act.'));
+        }
+
         return $user->id !== $act->user_id;
     }
 
