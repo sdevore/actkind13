@@ -23,6 +23,19 @@ uses(UnitTestCase::class)->in('Unit');
 
 /*
 |--------------------------------------------------------------------------
+| Browser Tests
+|--------------------------------------------------------------------------
+|
+| Keeps the Playwright server running. See tests/Support/playwright-keep-stdin.cjs for why.
+|
+*/
+
+// Symfony Process drops a variable that only putenv() knows about, so it has to be in $_ENV too.
+$_ENV['NODE_OPTIONS'] = trim(getenv('NODE_OPTIONS').' --require "'.__DIR__.'/Support/playwright-keep-stdin.cjs"');
+putenv('NODE_OPTIONS='.$_ENV['NODE_OPTIONS']);
+
+/*
+|--------------------------------------------------------------------------
 | Test Impact Analysis
 |--------------------------------------------------------------------------
 |

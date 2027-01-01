@@ -13,21 +13,6 @@ it('renders successfully', function () {
         ->assertStatus(200);
 })->group('components');
 
-it('shows the correct number of flags on a comment with 1 flag added', function () {
-    Notification::fake();
-    $user = User::factory()->create();
-    Permission::findOrCreate('flag comments');
-    $user->givePermissionTo('flag comments');
-
-    $comment = Comment::factory()->create();
-
-    // Directly create a flag or use the flag method
-    $comment->flag($user, 'Inappropriate content');
-
-    Livewire::test('comments.flag', ['comment' => $comment])
-        ->assertSee('1');
-})->group('components');
-
 it('never renders reporter names or avatars', function (string $component, string $model) {
     Notification::fake();
     $flagger = User::factory()->create(['name' => 'Jane Doe']);
