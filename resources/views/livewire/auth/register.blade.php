@@ -66,6 +66,20 @@
                 viewable
             />
 
+            <!-- Terms of Service -->
+            <flux:field variant="inline">
+                <flux:checkbox name="terms" value="1" :checked="(bool) old('terms')" required />
+                <flux:label>
+                    <span>
+                        {{ __('I agree to the') }}
+                        <flux:link :href="route('terms')" target="_blank">{{ __('Terms of Service') }}</flux:link>
+                        {{ __('and') }}
+                        <flux:link :href="route('policy')" target="_blank">{{ __('Privacy Policy') }}</flux:link>
+                    </span>
+                </flux:label>
+                <flux:error name="terms" />
+            </flux:field>
+
             <div class="flex items-center justify-end">
                 <flux:button type="submit" variant="primary" class="w-full" data-test="register-user-button">
                     {{ __('Create account') }}

@@ -2,6 +2,7 @@
 
 use App\Models\Invitation;
 use App\Models\User;
+use Illuminate\Support\Arr;
 use Laravel\Fortify\Features;
 
 beforeEach(function () {
@@ -12,6 +13,34 @@ test('registration screen can be rendered', function () {
     $response = $this->get(route('register'));
 
     $response->assertOk();
+});
+
+test('registration form asks the user to accept the terms', function () {
+    $this->get(route('register'))
+        ->assertSee('name="terms"', false)
+        ->assertSee(route('terms'), false)
+        ->assertSee(route('policy'), false);
+});
+
+test('registration is rejected without accepting the terms', function () {
+    $invitation = Invitation::factory()->unused()->create();
+
+    $this->post(route('register.store'), Arr::except(registrationData($invitation->code), 'terms'))
+        ->assertSessionHasErrors(['terms' => 'Please accept the Terms of Service to create an account.']);
+
+    $this->assertGuest();
+});
+
+test('registering records when which terms were accepted', function () {
+    $this->freezeSecond();
+    $invitation = Invitation::factory()->unused()->create();
+
+    $this->post(route('register.store'), registrationData($invitation->code));
+
+    $user = User::firstWhere('email', 'test@example.com');
+
+    expect($user->terms_accepted_at?->equalTo(now()))->toBeTrue()
+        ->and($user->terms_version)->toBe(config('legal.terms_version'));
 });
 
 test('registration screen prefills the invitation code from the signup link', function () {

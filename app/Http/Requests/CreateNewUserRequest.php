@@ -49,6 +49,7 @@ class CreateNewUserRequest extends FormRequest
     {
         return [
             'code.exists' => __('This invitation code is invalid or has already been used.'),
+            'terms.required' => __('Please accept the Terms of Service to create an account.'),
         ];
     }
 }
