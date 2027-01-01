@@ -30,33 +30,35 @@
             <div class="bg-white text-slate-800 shadow-lg sm:rounded-lg dark:bg-gray-800/30 dark:text-slate-200">
                 <div class="prose p-6 dark:text-slate-200"><x-user-markdown :markdown="$act->description" /></div>
             </div>
-            <div class="mt-4">
-                @auth()
-                    <livewire:acts.appreciate :act="$act" :show-names="true" />
-                @endauth
+            <div class="mt-4 flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    @auth()
+                        <livewire:acts.appreciate :act="$act" :show-names="true" />
+                    @endauth
 
-                @guest()
-                    @if ($act->appreciates->count() > 0)
-                        <span class="{{ $act->type->getTextColor() }} flex items-center">
-                            <x-icon name="fas-hand-heart" class="mr-2 h-4 w-4" />
-                            {{ $act->appreciates->count() }}
-                        </span>
-                    @endif
-                @endguest
-            </div>
-            @can('flag', $act)
-                <div class="mt-4">
-                    <livewire:acts.flag :act="$act" />
+                    @guest()
+                        @if ($act->appreciates->count() > 0)
+                            <span class="{{ $act->type->getTextColor() }} flex items-center">
+                                <x-icon name="fas-hand-heart" class="mr-2 h-4 w-4" />
+                                {{ $act->appreciates->count() }}
+                            </span>
+                        @endif
+                    @endguest
                 </div>
-            @endcan
+                <div class="ml-auto flex flex-wrap items-start justify-end gap-3 has-[form]:w-full">
+                    @can('flag', $act)
+                        <div class="has-[form]:w-full">
+                            <livewire:acts.flag :act="$act" />
+                        </div>
+                    @endcan
 
-            @auth
-                @can('block', $act->user)
-                    <div class="mt-2">
-                        <livewire:members.block :member="$act->user" :return-to="route('acts.index')" />
-                    </div>
-                @endcan
-            @endauth
+                    @auth
+                        @can('block', $act->user)
+                            <livewire:members.block :member="$act->user" :return-to="route('acts.index')" />
+                        @endcan
+                    @endauth
+                </div>
+            </div>
 
             @auth
                 <div>

@@ -12,7 +12,7 @@ new class extends Component
     #[Validate('required|min:5|max:255')]
     public string $body = '';
 
-    public string $classes = 'border-1 rounded border  p-4';
+    public string $classes = 'mt-4 mb-4';
 
     public bool $showForm = false;
 
@@ -46,7 +46,7 @@ new class extends Component
 
     @if ($showForm)
         <div wire:transition>
-            <form wire:submit="save" class="space-y-3">
+            <form wire:submit="save" class="space-y-3 rounded border border-neutral-200 p-4 dark:border-neutral-700">
                 <flux:textarea wire:model="body" :label="__('Comment')" rows="4" />
 
                 <x-controls.primary-button type="save">Save</x-controls.primary-button>
