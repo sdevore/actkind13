@@ -43,7 +43,7 @@
                     @endif
                 @endguest
             </div>
-            @can('view flags')
+            @can('flag', $act)
                 <div class="mt-4">
                     <livewire:acts.flag :act="$act" />
                 </div>

@@ -2,10 +2,13 @@
 
 /** @noinspection ALL */
 
+use App\Enums\FlagReason;
 use App\Models\Act;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rules\Enum;
 use Livewire\Livewire;
 
 it('renders successfully', function () {
@@ -36,47 +39,68 @@ it('shows a reporter that they have reported an act', function () {
     Livewire::actingAs($moderator)
         ->test('acts.flag', ['act' => $act])
         ->assertDontSee('Reported')
-        ->set('reason', 'This is not kind at all')
+        ->set('category', 'other')
         ->call('save')
         ->assertSee('Reported');
 });
 
-it('does not let members flag a act', function () {
-    $this->seed(RolesAndPermissionsSeeder::class);
+it('lets any member report someone else\'s act', function () {
+    Notification::fake();
     $act = Act::factory()->create();
 
     Livewire::actingAs(User::factory()->create())
         ->test('acts.flag', ['act' => $act])
-        ->set('reason', 'This is not kind at all')
+        ->set('category', 'harassment')
+        ->call('save')
+        ->assertHasNoErrors()
+        ->assertNotified('Thank you. Your report was received.')
+        ->assertSee('Reported');
+
+    expect($act->flags()->sole())
+        ->category->toBe(FlagReason::HARASSMENT)
+        ->reason->toBeNull();
+});
+
+it('does not let members report their own act', function () {
+    $act = Act::factory()->create();
+
+    Livewire::actingAs($act->user)
+        ->test('acts.flag', ['act' => $act])
+        ->set('category', 'other')
         ->call('save')
         ->assertForbidden();
 
     expect($act->flags()->count())->toBe(0);
 });
 
-it('lets moderators flag a act with a reason', function () {
-    $this->seed(RolesAndPermissionsSeeder::class);
-    Notification::fake();
+it('requires a known category to report an act', function (string $category, string $rule) {
     $act = Act::factory()->create();
 
-    Livewire::actingAs(User::factory()->create()->assignRole('moderator'))
+    Livewire::actingAs(User::factory()->create())
         ->test('acts.flag', ['act' => $act])
-        ->set('reason', 'This is not kind at all')
+        ->set('category', $category)
         ->call('save')
-        ->assertHasNoErrors();
+        ->assertHasErrors(['category' => $rule]);
 
-    expect($act->flags()->sole()->reason)->toBe('This is not kind at all');
-});
+    expect($act->flags()->count())->toBe(0);
+})->with([
+    'missing' => ['', 'required'],
+    'unknown' => ['boring', Enum::class],
+]);
 
-it('requires a reason to flag a act', function () {
-    $this->seed(RolesAndPermissionsSeeder::class);
+it('limits how many acts a member can report in an hour', function () {
     Notification::fake();
+    $member = User::factory()->create();
+    foreach (range(1, 10) as $attempt) {
+        RateLimiter::hit('report-content:'.$member->id, 3600);
+    }
     $act = Act::factory()->create();
 
-    Livewire::actingAs(User::factory()->create()->assignRole('moderator'))
+    Livewire::actingAs($member)
         ->test('acts.flag', ['act' => $act])
+        ->set('category', 'other')
         ->call('save')
-        ->assertHasErrors(['reason' => 'required']);
+        ->assertHasErrors('category');
 
     expect($act->flags()->count())->toBe(0);
 });

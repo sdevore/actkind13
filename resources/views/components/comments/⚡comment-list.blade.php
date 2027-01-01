@@ -48,8 +48,8 @@ new class extends Component
                 <span class="text-sm text-slate-400">{{ $comment->created_at->diffForHumans() }}</span>
             </div>
             <div class="prose p-4"><x-user-markdown :markdown="$comment->body" /></div>
-            @can('view flags')
-                <livewire:comments.flag :comment="$comment" />
+            @can('flag', $comment)
+                <livewire:comments.flag :comment="$comment" :wire:key="'flag-comment-'.$comment->id" />
             @endcan
         </div>
     @empty

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Flags;
 
+use App\Enums\FlagReason;
 use App\Filament\Resources\Flags\Pages\CreateFlag;
 use App\Filament\Resources\Flags\Pages\EditFlag;
 use App\Filament\Resources\Flags\Pages\ListFlags;
@@ -12,6 +13,7 @@ use App\Models\Flag;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -29,8 +31,10 @@ class FlagResource extends Resource
     {
         return $schema
             ->components([
+                Select::make('category')
+                    ->options(FlagReason::class)
+                    ->required(),
                 Textarea::make('reason')
-                    ->required()
                     ->columnSpanFull(),
                 TextInput::make('flaggable_type')
                     ->required(),
@@ -65,6 +69,9 @@ class FlagResource extends Resource
                         };
                     })
                     ->searchable(),
+                TextColumn::make('category')
+                    ->badge()
+                    ->sortable(),
                 TextColumn::make('flaggedUser.name')
                     ->description(function (Flag $record) {
                         $flaggable = $record->flaggable;

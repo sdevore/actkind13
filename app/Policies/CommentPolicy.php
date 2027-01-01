@@ -43,13 +43,12 @@ class CommentPolicy
         return false;
     }
 
+    /**
+     * Every signed-in member may report someone else's comment.
+     */
     public function flag(User $user, Comment $comment): bool
     {
-        if ($user->can('flag comments')) {
-            return true;
-        }
-
-        return false;
+        return $user->id !== $comment->user_id;
     }
 
     /**

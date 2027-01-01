@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\FlagReason;
 use App\Models\Act;
 use App\Models\Comment;
 use App\Models\Flag;
@@ -31,6 +32,7 @@ class FlagFactory extends Factory
 
         return [
             'reason' => fake()->text(),
+            'category' => fake()->randomElement(FlagReason::cases()),
             'user_id' => User::factory(),
             'flaggable_id' => $flaggable->id,
             'flaggable_type' => $flaggable->getMorphClass(),

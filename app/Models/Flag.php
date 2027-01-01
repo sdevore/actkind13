@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\FlagReason;
 use Carbon\Carbon;
 use Database\Factories\FlagFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,7 +13,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * @property int $id
- * @property string $reason
+ * @property string|null $reason
+ * @property FlagReason $category
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon $deleted_at
@@ -29,6 +31,7 @@ class Flag extends Model
      */
     protected $fillable = [
         'reason',
+        'category',
         'user_id',
         'flagged_user_id',
     ];
@@ -40,6 +43,7 @@ class Flag extends Model
      */
     protected $casts = [
         'id' => 'integer',
+        'category' => FlagReason::class,
     ];
 
     public function user(): BelongsTo

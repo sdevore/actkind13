@@ -44,7 +44,7 @@ test('restoring a comment restores the flags and appreciations deleted with it b
     $this->assertSoftDeleted($withdrawnAppreciate);
 });
 
-test('a moderator flagging a comment records the flag and notifies the comments author', function () {
+test('a moderator flagging a comment records the flag without telling the author', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
     Notification::fake();
     $moderator = User::factory()->create()->assignRole('moderator');
@@ -54,10 +54,10 @@ test('a moderator flagging a comment records the flag and notifies the comments 
 
     expect($flag)->toBeInstanceOf(Flag::class)
         ->and($flag->flagged_user_id)->toBe($comment->user_id);
-    Notification::assertSentTo($comment->user, CommentFlagged::class);
+    Notification::assertNothingSent();
 });
 
-test('flagging the same comment twice does not create a second flag or notification', function () {
+test('flagging the same comment twice does not create a second flag', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
     $moderator = User::factory()->create()->assignRole('moderator');
     $comment = Comment::factory()->create();
@@ -69,12 +69,12 @@ test('flagging the same comment twice does not create a second flag or notificat
     Notification::assertNothingSent();
 });
 
-test('users without the flag comments permission cannot flag a comment', function () {
+test('authors cannot flag their own comment', function () {
     $this->seed(RolesAndPermissionsSeeder::class);
     Notification::fake();
     $comment = Comment::factory()->create();
 
-    expect(fn () => $comment->flag(User::factory()->create(), 'Rude'))
+    expect(fn () => $comment->flag($comment->user, 'Rude'))
         ->toThrow(UnauthorizedException::class, 'You are not authorized to flag comments');
 
     expect($comment->flags()->count())->toBe(0);

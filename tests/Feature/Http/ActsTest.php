@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Act;
+use App\Models\Comment;
 use App\Models\User;
 
 test('authenticated users can visit their own acts page', function () {
@@ -47,4 +48,19 @@ test('signed-in users see an acts author and comments', function () {
         ->assertOk()
         ->assertSee($act->user->name)
         ->assertSee('A comment only members may read');
+});
+
+it('offers members a report control on other people\'s acts and comments only', function () {
+    $act = Act::factory()->create();
+    $comment = $act->comments()->save(Comment::factory()->make(['user_id' => $act->user_id]));
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('acts.show', $act))
+        ->assertSee('Report this act')
+        ->assertSee('Report this comment');
+
+    $this->actingAs($comment->user)
+        ->get(route('acts.show', $act))
+        ->assertDontSee('Report this act')
+        ->assertDontSee('Report this comment');
 });
