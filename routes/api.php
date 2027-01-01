@@ -13,7 +13,9 @@ use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::name('api.')->group(function () {
-    Route::post('/sanctum/token', SanctumTokenController::class)->name('sanctum.token');
+    Route::post('/sanctum/token', SanctumTokenController::class)
+        ->middleware('throttle:'.config('fortify.limiters.login'))
+        ->name('sanctum.token');
 
     Route::name('guest.')->group(function () {
         Route::controller(GuestActsController::class)

@@ -108,6 +108,23 @@ test('sanctum token endpoint rejects incorrect password', function () {
         ->assertJsonValidationErrors(['email']);
 });
 
+test('sanctum token endpoint blocks a sixth attempt within a minute', function () {
+    $user = User::factory()->create();
+    $attempt = fn (string $password) => $this->postJson(route('api.sanctum.token'), [
+        'email' => $user->email,
+        'password' => $password,
+        'device_name' => 'test-device',
+    ]);
+
+    foreach (range(1, 5) as $ignored) {
+        $attempt('wrong-password')->assertUnprocessable();
+    }
+
+    $attempt('password')->assertTooManyRequests();
+
+    expect($user->tokens()->count())->toBe(0);
+});
+
 test('sanctum token can be used to authenticate api/user', function () {
     $user = User::factory()->create();
 
