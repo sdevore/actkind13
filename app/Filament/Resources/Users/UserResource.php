@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Users;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Filament\Resources\Users\RelationManagers\ReportsReceivedRelationManager;
 use App\Mail\BulkEmailUsers;
 use App\Models\User;
 use Closure;
@@ -123,8 +124,9 @@ class UserResource extends Resource
                     ->label(self::iconLabel('far-comments', 'Comments'))
                     ->counts('comments')
                     ->sortable(),
-                TextColumn::make('flag_ct')
+                TextColumn::make('reports_received_count')
                     ->label(self::iconLabel('fas-flag', 'Flags'))
+                    ->counts('reportsReceived')
                     ->sortable(),
 
             ])
@@ -177,7 +179,7 @@ class UserResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            ReportsReceivedRelationManager::class,
         ];
     }
 

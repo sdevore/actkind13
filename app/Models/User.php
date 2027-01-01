@@ -99,6 +99,12 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /** @return HasMany<Flag, $this> */
+    public function reportsReceived(): HasMany
+    {
+        return $this->hasMany(Flag::class, 'flagged_user_id');
+    }
+
+    /** @return HasMany<Flag, $this> */
     public function flags(): HasMany
     {
         return $this->hasMany(Flag::class);

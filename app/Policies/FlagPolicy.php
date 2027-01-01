@@ -25,6 +25,11 @@ class FlagPolicy
         return false;
     }
 
+    public function review(User $user, Flag $flag): bool
+    {
+        return $user->isModerator();
+    }
+
     public function update(User $user, Flag $flag): bool
     {
         return $user->can('edit flags');

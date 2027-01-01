@@ -110,6 +110,6 @@ it('lets moderators hide and unhide from the admin panel', function () {
     expect($act->fresh()?->isHidden())->toBeTrue()
         ->and($act->fresh()?->hidden_reason)->toBe('Harassment');
 
-    Livewire::test(ListActs::class)->callTableAction('unhide', $act);
+    Livewire::test(ListActs::class)->callTableAction('dismiss', $act);
     expect($act->fresh()->isHidden())->toBeFalse();
 });
