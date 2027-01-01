@@ -9,7 +9,7 @@ community for its users. Certainly the goal is to grow and foster a kind communi
 
 The primary focus of the community guidelines will be comments posted to other ActKind.online user's postings. We are
 committed to making ActKind.online a place where these interactions can happen. Unfortunately, abuse and harassment
-frequently come in the form of a comment from someone you don’t follow.
+frequently come in the form of a comment from someone you don’t know.
 
 To combat this type of abuse and harassment, ActKind.online has a feature called Flags. The Flag is a way to report a
 comment or even an act that you believe doesn't reflect the kindness goals of the community. We will try to look at the
@@ -44,8 +44,8 @@ The following will not be tolerated in comments or in posts (including photos) t
 #### What Happens If Someone Violates These Guidelines
 
 We recognize that the circumstances under which a violation has occurred will vary, and we will tailor our response to
-the situation that has been reported. We’ll review each abuse report on a case-by-case basis. In each case. The actions
-that we will take include, but are not limited to, the following:
+the situation that has been reported. We’ll review each abuse report on a case-by-case basis. The actions that we can
+take include, but are not limited to, the following:
 
 - A warning to discontinue behavior that violates the guidelines, with specific details on how the guidelines have been
   violated. Repeated warnings will lead to blocking and removal from ActKind.online.
@@ -53,6 +53,14 @@ that we will take include, but are not limited to, the following:
 - Specific posts will be blocked from ActKind.online.
 - Comments will be hidden from the default timeline for a user.
 - ActKind.online account will be closed.
+
+An act or comment that has been reported may be hidden while we review it.
+
+#### Appealing a Decision
+
+If you think we have made a mistake, email
+[community@ActKind.online](mailto:community@ActKind.online) and tell us which act, comment or decision you mean. A
+community manager will look at it again.
 
 Thanks for helping us encourage a safe and welcoming community on ActKind.online. We’ll update these guidelines as
 needed.

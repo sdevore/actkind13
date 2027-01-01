@@ -43,6 +43,11 @@ class CreateNewUser implements CreatesNewUsers
                 'password' => $input['password'],
             ]);
 
+            $user->forceFill([
+                'terms_accepted_at' => now(),
+                'terms_version' => config('legal.terms_version'),
+            ])->save();
+
             $invitation->update([
                 'joined_id' => $user->id,
                 'joined_at' => now(),

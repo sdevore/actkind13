@@ -14,10 +14,10 @@ servers. We send email to your address such as donation receipts or other occasi
 a profile photo, we use a hash of your email address to look up a profile photo on Gravatar.com if you have provided one
 there.
 
-ActKind.online does store a [hash](link/to/information/about/hashes) of your password so we can never recover it or send
+ActKind.online does store a hash of your password so we can never recover it or send
 it to you, all you will be able to do is to reset it. How the password is hashed may change as the standard for this
 practice changes. There are also tokens on your account that may be used with third-party apps. We
-use [cookies](link/to/information/about/cookies) to keep track of when you are signed in to ActKind.online.
+use cookies to keep track of when you are signed in to ActKind.online.
 
 Your time zone and IP address are sent from a web browser when visiting ActKind.online. We store the time zone with your
 account and use it to adjust all the post times to your local time. We use the IP address to rate-limit a client when

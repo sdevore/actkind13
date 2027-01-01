@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\StaffRole;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Carbon\Carbon;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -18,9 +19,13 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
+/**
+ * @property Carbon|null $terms_accepted_at
+ * @property string|null $terms_version
+ */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'email_verified_at',
-    'two_factor_confirmed_at', 'flag_ct'])]
+    'two_factor_confirmed_at', 'flag_ct', 'terms_accepted_at', 'terms_version'])]
 class User extends Authenticatable implements FilamentUser
 {
     use HasApiTokens;
@@ -39,6 +44,7 @@ class User extends Authenticatable implements FilamentUser
     {
         return [
             'email_verified_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
