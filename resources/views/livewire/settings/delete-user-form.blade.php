@@ -28,13 +28,14 @@
                     <flux:heading size="lg">{{ __('Are you sure you want to delete your account?') }}</flux:heading>
 
                     <flux:subheading>
-                        {{
-                            __(
-                                'Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.',
-                            )
-                        }}
+                        {{ __('This cannot be undone. Choose what happens to what you have posted, then enter your password to confirm.') }}
                     </flux:subheading>
                 </div>
+
+                <flux:radio.group wire:model="posts" :label="__('Your acts, comments and appreciations')">
+                    <flux:radio value="delete" :label="__('Delete them with my account')" />
+                    <flux:radio value="keep" :label="__('Keep them, without my name')" />
+                </flux:radio.group>
 
                 <flux:input wire:model="password" :label="__('Password')" type="password" viewable />
 

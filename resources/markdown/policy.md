@@ -28,9 +28,12 @@ extents depending on who is viewing that data and the privacy levels that you ha
 attempt to ascertain location from ip address or other sources only if you explicitly provide it. We are looking at
 other ways of gradually `fuzzing` or degrading the details of location information as time goes by.
 
-We are planning on providing tools that you can use to download any information related to your account. As well as
-providing way for you remove yourself completely when you choose to move on and delete your account. This would include
-your personal information as well as any acts you have entered, your comments and likes if you should choose to.
+You can delete your account at any time, from your profile settings or the app. You choose whether the acts you have
+entered, your comments and likes are deleted with it, or kept without your name. An account with a moderation record
+(it has been reported, suspended or closed) is kept as evidence; email community@ActKind.online to ask for it to be
+deleted.
+
+We are planning on providing tools that you can use to download any information related to your account.
 
 ## Credit cards
 
