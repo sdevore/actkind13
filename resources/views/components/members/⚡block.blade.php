@@ -28,10 +28,12 @@ new class extends Component
 <div>
     <flux:button
         size="sm"
-        variant="ghost"
         wire:click="block"
         wire:confirm="{{ __('Block :name? You will stop seeing what they post. You can undo this in Settings.', ['name' => $member->name]) }}"
     >
-        {{ __('Block :name', ['name' => $member->name]) }}
+        <span class="flex items-center gap-1.5 text-orange-600 dark:text-orange-400">
+            <flux:icon.no-symbol variant="micro" />
+            {{ __('Block :name', ['name' => $member->name]) }}
+        </span>
     </flux:button>
 </div>

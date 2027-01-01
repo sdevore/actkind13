@@ -11,7 +11,7 @@ new class extends Component
 
     public Comment $comment;
 
-    public string $classes = 'border-1 rounded border  p-4';
+    public string $classes = '';
 
     protected function reportable(): Comment
     {
@@ -21,21 +21,18 @@ new class extends Component
 ?>
 
 <div {{ $attributes->merge(['class' => $classes]) }}>
-    <div class="text-danger-600 flex items-center">
-        <button
-            type="button"
-            wire:click="toggleFlagForm"
-            class="btn btn-sm"
-            aria-label="{{ __('Report this comment') }}"
-        >
-            <x-icon name="fas-flag" class="mr-2 h-4 w-4" />
-        </button>
-        @if ($this->hasReported)
-            <span class="ml-2 text-sm">Reported</span>
-        @endif
-    </div>
+    <flux:button
+        size="sm"
+        wire:click="toggleFlagForm"
+        :aria-label="$this->hasReported ? __('Reported') : __('Report this comment')"
+    >
+        <span class="flex items-center gap-1.5 text-orange-600 dark:text-orange-400">
+            <flux:icon.flag variant="micro" />
+            {{ $this->hasReported ? __('Reported') : __('Report') }}
+        </span>
+    </flux:button>
     @if ($showFlagForm)
-        <form wire:submit="save" wire:transition class="mt-2 space-y-3">
+        <form wire:submit="save" wire:transition class="mt-2 space-y-3 rounded border p-4">
             <flux:select wire:model="category" :label="__('Why are you reporting this comment?')">
                 <flux:select.option value="">{{ __('Choose a reason') }}</flux:select.option>
                 @foreach (FlagReason::cases() as $flagReason)

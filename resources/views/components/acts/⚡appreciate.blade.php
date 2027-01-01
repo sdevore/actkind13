@@ -22,11 +22,20 @@ new class extends Component
 ?>
 
 <div>
-    <span class="{{ $act->type->getTextColor() }} flex items-center">
-        <button wire:click="appreciate" class="btn btn-sm">
-            <x-icon name="fas-hand-heart" class="mr-2 h-4 w-4" />
-        </button>
-        {{ $act->appreciates->count() > 0 ? $act->appreciates->count() : '' }}
+    <div class="flex flex-wrap items-center gap-2">
+        @can('create', [App\Models\Appreciate::class, $act])
+            <flux:button size="sm" wire:click="appreciate">
+                <span class="{{ $act->type->getTextColor() }} flex items-center gap-1.5">
+                    <x-icon name="fas-hand-heart" class="h-4 w-4" />
+                    {{ $act->appreciates->contains('user_id', auth()->id()) ? __('Appreciated') : __('Appreciate') }}
+                </span>
+            </flux:button>
+        @else
+            <x-icon name="fas-hand-heart" class="{{ $act->type->getTextColor() }} h-4 w-4" />
+        @endcan
+        <span class="{{ $act->type->getTextColor() }}">
+            {{ $act->appreciates->count() > 0 ? $act->appreciates->count() : '' }}
+        </span>
         @if ($showNames)
             <span class="ml-2 flex items-center space-x-1 divide-x divide-solid divide-gray-300">
                 @foreach ($act->appreciates as $appreciate)
@@ -36,5 +45,5 @@ new class extends Component
                 @endforeach
             </span>
         @endif
-    </span>
+    </div>
 </div>

@@ -46,6 +46,8 @@ class CreateNewUser implements CreatesNewUsers
             $user->forceFill([
                 'terms_accepted_at' => now(),
                 'terms_version' => config('legal.terms_version'),
+                // So that accounts registered while testing are removed with the rest.
+                'is_test_account' => (bool) $invitation->user?->is_test_account,
             ])->save();
 
             $invitation->update([

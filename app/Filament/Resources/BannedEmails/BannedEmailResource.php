@@ -18,6 +18,8 @@ class BannedEmailResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-no-symbol';
 
+    private const string REMOVE_WARNING = 'This lets the address join again. It does not reopen a closed account; use Reopen account in Users.';
+
     public static function table(Table $table): Table
     {
         return $table
@@ -35,9 +37,9 @@ class BannedEmailResource extends Resource
                     ->state(fn (BannedEmail $record) => $record->created_at->addYears((int) config('moderation.ban_retention_years')))
                     ->date(),
             ])
-            ->recordActions([DeleteAction::make()->label('Remove')])
+            ->recordActions([DeleteAction::make()->label('Remove')->modalDescription(self::REMOVE_WARNING)])
             ->toolbarActions([
-                BulkActionGroup::make([DeleteBulkAction::make()->label('Remove')]),
+                BulkActionGroup::make([DeleteBulkAction::make()->label('Remove')->modalDescription(self::REMOVE_WARNING)]),
             ]);
     }
 
