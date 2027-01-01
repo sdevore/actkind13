@@ -1,0 +1,152 @@
+# Manual testing: web and iOS
+
+Covers the work of 31 December 2026 and 1 January 2027 (releases v2026.12.31.1 to .5, plus SCI-153, 155, 156 and 157).
+
+## Where to test
+
+| Tag | Meaning |
+| --- | --- |
+| **[Staging]** | Test on https://dev.actkind.online only. It creates, hides, closes or deletes data. |
+| **[Both]** | Test fully on staging, then repeat as a quick check on https://actkind.online. |
+| **[Production]** | Only meaningful on production. |
+
+What each environment was running on 1 January 2027:
+
+| Work | Staging | Production |
+| --- | --- | --- |
+| Releases v2026.12.31.1 to .5 | Yes | Yes |
+| Report API, blocking, account deletion (SCI-153, 155, 156) | Yes | Yes, but see below |
+| Rejoin blocking (SCI-157, PR #59) | Yes | No, waits for merge and a release |
+
+- [ ] **[Production]** No GitHub release includes SCI-153, 155 or 156, yet production answers on their routes. It was probably redeployed from `main` when `MODERATION_BLOCKLIST_KEY` was added. Confirm in Laravel Cloud which commit is deployed and whether push-to-deploy is off.
+
+Use throwaway accounts on production, and tidy up afterwards. Reports on production email the real moderators.
+
+## Test accounts
+
+- [ ] An administrator
+- [ ] A moderator
+- [ ] Three ordinary members (automatic hiding needs three different reporters)
+- [ ] A member with two-factor authentication on, with recovery codes saved
+- [ ] Spare members and invitations for the suspend, close and delete tests, using addresses whose mail you can read
+
+## Environment setup
+
+- [ ] **[Both]** Queue worker is running (moderation and account emails are queued)
+- [ ] **[Both]** Mail is delivered
+- [ ] **[Both]** `MODERATION_BLOCKLIST_KEY` is set (done on 1 January 2027; do not change it later, or old entries stop matching)
+- [ ] **[Both]** Scheduler is on in Laravel Cloud, so expired blocklist entries are pruned (on production, needed once SCI-157 ships)
+
+## Web
+
+### Smoke test after the dependency updates
+
+- [ ] **[Both]** Home, act list, an act page, Terms, Privacy Policy and About load signed out
+- [ ] **[Both]** Log in, dashboard, create an act, comment, appreciate, log out
+- [ ] **[Both]** Admin panel loads at `/admin`
+- [ ] **[Both]** Light and dark appearance still look right
+
+### Registration and terms (SCI-151)
+
+- [ ] **[Staging]** Register with a valid invitation and the terms box ticked: account is created
+- [ ] **[Staging]** Register without ticking the box: refused with "Please accept the Terms of Service to create an account."
+- [ ] **[Staging]** Register with a used or made-up code: refused
+- [ ] **[Both]** Terms and Privacy Policy links on the form open, and the wording reads correctly
+
+### Reporting (SCI-144, 145, 146, 152)
+
+- [ ] **[Both]** A member can report someone else's act and comment, choosing a reason, with optional details
+- [ ] **[Staging]** No report control on your own act or comment
+- [ ] **[Staging]** Reporting the same item twice shows a warning, not an error
+- [ ] **[Staging]** The 11th report within an hour is refused
+- [ ] **[Staging]** Reporter's name is not shown to the author or to other members
+- [ ] **[Staging]** Author gets no email or notification when reported
+- [ ] **[Both]** First report on an item emails moderators and above. The email names nobody, quotes nothing, and its link opens the report
+
+### Hiding and the report queue (SCI-147, 150)
+
+- [ ] **[Staging]** Third report from a different member hides the item, and moderators get an "Urgent" email
+- [ ] **[Staging]** A single report from a moderator hides it at once
+- [ ] **[Staging]** Hidden item is gone from lists and its page for guests and members (guest pages may be cached for 5 minutes)
+- [ ] **[Staging]** Author still sees it, with "Only you can see this", the reason and the appeal address
+- [ ] **[Staging]** Flags list shows one row per item, open ones first; the Open/Reviewed filter works
+- [ ] **[Staging]** Viewing a report shows the item, author, inviter, all reports on it and earlier reports about the member
+- [ ] **[Staging]** Hide with a reason and internal note: reports are closed, and members never see the note
+- [ ] **[Staging]** Dismiss, and Restore item: the item is visible again, and it takes three new reports to hide it again
+
+### Suspending and closing accounts (SCI-149, 170)
+
+- [ ] **[Staging]** Suspend for 1 day: member gets an email and a notice with date, reason and appeal address
+- [ ] **[Staging]** Suspended member cannot create or edit acts or comments, or report
+- [ ] **[Staging]** Lift suspension restores posting
+- [ ] **[Staging]** A moderator can suspend but is not offered "Permanent" or "Close account"; staff cannot act on someone of equal or higher rank
+- [ ] **[Staging]** Close an account: member is signed out everywhere and cannot sign in, reset the password or register again
+- [ ] **[Staging]** "Also hide their acts and comments" hides them; Reopen brings back exactly those
+- [ ] **[Staging]** A reported, suspended or closed member cannot delete themselves (settings shows the email route), and an admin cannot delete them either
+
+### Blocking (SCI-155)
+
+- [ ] **[Both]** Block a member from their act or comment; a confirmation is asked for
+- [ ] **[Staging]** Their acts and comments disappear for the blocker, and their act pages do not open
+- [ ] **[Staging]** The blocked member cannot comment on or appreciate the blocker's acts, and is not told about the block
+- [ ] **[Staging]** Settings, Blocked members lists them; Unblock restores everything
+
+### Deleting your own account (SCI-156)
+
+- [ ] **[Staging]** Delete with "Delete them with my account": account, acts, comments and appreciations are gone, and a confirmation email arrives
+- [ ] **[Staging]** Delete with "Keep them, without my name": posts remain as "Former member"; the old login fails
+- [ ] **[Staging]** Wrong password is refused
+- [ ] **[Both]** Privacy Policy wording about deletion is correct
+
+### Keeping banned members out (SCI-157, admin screens not yet seen in a browser)
+
+- [ ] **[Staging]** Close an account: an entry appears under Banned Emails with reason, inviter and expiry, and no address or name
+- [ ] **[Staging]** Searching the full address finds the entry; a partial address does not
+- [ ] **[Staging]** Registering with that address, a different capitalisation, or a `+tag` version says the email has already been taken
+- [ ] **[Staging]** No invitation email is sent to that address (the screen may still report success; note if it does)
+- [ ] **[Staging]** Delete a suspended member: their address is recorded. Delete a member with no record: it is not
+- [ ] **[Staging]** Reopen the account, or Remove the entry: the address can register again
+- [ ] **[Staging]** Only administrators can see and remove entries
+- [ ] **[Staging]** "Stop invitations": member cannot send any, and their unused codes stop working. "Allow invitations" undoes it
+- [ ] **[Staging]** "Invited by" on a report and "Banned invitees" in Users show the right counts
+- [ ] **[Both]** Privacy Policy mentions the two-year record (production after release)
+
+## iOS
+
+TestFlight builds start on **Production**. Switch to **Development** (staging) under Profile, Server. Switching signs you out. Install the latest build first.
+
+### Sign-in and launch
+
+- [ ] **[Both]** Sign in and sign out
+- [ ] **[Both]** Two-factor account: code accepted; wrong code shows an error; a recovery code works once only (SCI-159)
+- [ ] **[Staging]** Several wrong passwords show "Too many attempts. Wait a minute, then try again." (SCI-159)
+- [ ] **[Both]** "Forgot password?" opens the website (SCI-166)
+- [ ] **[Both]** "Create an account on the web", Terms and Privacy Policy links open without a 404 (SCI-160)
+- [ ] **[Both]** Launch while signed in with no network: you are told you are still signed in, and Try Again works (SCI-163)
+
+### Profile and privacy
+
+- [ ] **[Both]** Your own email shows on Profile; other members' addresses appear nowhere (SCI-161)
+- [ ] **[Both]** Contact Us opens mail to community@actkind.online (SCI-162)
+
+### Posting
+
+- [ ] **[Both]** Feed loads; create, edit and delete your own act; comment and appreciate
+- [ ] **[Both]** Edit and delete your own comment (SCI-165)
+
+### Reporting and moderation
+
+- [ ] **[Both]** Report someone else's act (More menu) and comment (comment options); "You reported this" appears and the option goes away (SCI-154)
+- [ ] **[Staging]** Send stays disabled with no reason or with details over 255 characters
+- [ ] **[Staging]** The 11th report in an hour shows an understandable message
+- [ ] **[Staging]** A hidden act or comment of yours shows the notice, reason and appeal address (SCI-164)
+- [ ] **[Staging]** A suspended member trying to post sees why and until when (SCI-172)
+- [ ] **[Staging]** Closing a signed-in member's account signs the app out; signing in again shows the closure reason
+
+### Web changes that affect the app
+
+- [ ] **[Staging]** Block someone on the web: their posts disappear from the app, and they cannot comment on or appreciate yours
+- [ ] **[Staging]** A member deleted with posts kept appears as "Former member"
+## Not testable yet
+
+The app has no screens for blocking or for deleting your account (the remaining iOS parts of SCI-155 and SCI-156). The server side is ready.
