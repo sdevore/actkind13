@@ -26,6 +26,7 @@
                     {{ $act->created_at->diffForHumans() }}
                 </span>
             </div>
+            <x-moderation.hidden-notice :item="$act" class="mb-3" />
             <div class="bg-white text-slate-800 shadow-lg sm:rounded-lg dark:bg-gray-800/30 dark:text-slate-200">
                 <div class="prose p-6 dark:text-slate-200"><x-user-markdown :markdown="$act->description" /></div>
             </div>

@@ -22,6 +22,7 @@ new class extends Component
     {
         $this->comments = $this->act
             ->comments()
+            ->visibleTo(auth()->user())
             ->orderBy('created_at', 'desc')
             ->with(['user'])
             ->get();
@@ -47,6 +48,7 @@ new class extends Component
 
                 <span class="text-sm text-slate-400">{{ $comment->created_at->diffForHumans() }}</span>
             </div>
+            <x-moderation.hidden-notice :item="$comment" class="mt-2" />
             <div class="prose p-4"><x-user-markdown :markdown="$comment->body" /></div>
             @can('flag', $comment)
                 <livewire:comments.flag :comment="$comment" :wire:key="'flag-comment-'.$comment->id" />

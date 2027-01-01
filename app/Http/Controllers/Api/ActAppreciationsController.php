@@ -19,6 +19,8 @@ class ActAppreciationsController extends Controller
      */
     public function store(AppreciateStoreRequest $request, Act $act): JsonResponse
     {
+        abort_unless($act->isViewableBy($request->user()), 404);
+
         $isNew = $act->appreciate($request->user());
 
         $appreciate = $act->appreciates()

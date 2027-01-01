@@ -14,6 +14,8 @@ class ActCommentsController extends Controller
 {
     public function store(CommentStoreRequest $request, Act $act): JsonResponse
     {
+        abort_unless($act->isViewableBy($request->user()), 404);
+
         $comment = $act->comment($request->user(), $request->validated('body'));
 
         return CommentResource::make($comment->load('user'))

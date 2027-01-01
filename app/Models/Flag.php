@@ -84,16 +84,24 @@ class Flag extends Model
     {
         $isFirstReport = self::query()->whereMorphedTo('flaggable', $this->flaggable)->count() === 1;
 
-        if (! $isFirstReport || $this->user->hasAnyRole(StaffRole::MODERATOR->andAbove())) {
+        if (! $isFirstReport || $this->user->isModerator()) {
             return;
         }
 
+        $this->notifyModerators(new ReportReceived($this));
+    }
+
+    /**
+     * A moderator's own report alerts nobody.
+     */
+    public function notifyModerators(ReportReceived $alert): void
+    {
         $minimumRole = StaffRole::tryFrom(config('moderation.alert_minimum_role')) ?? StaffRole::MODERATOR;
 
         $recipients = User::query()
             ->whereHas('roles', fn (Builder $query) => $query->whereIn('name', $minimumRole->andAbove()))
             ->get();
 
-        Notification::send($recipients, new ReportReceived($this));
+        Notification::send($recipients, $alert);
     }
 }

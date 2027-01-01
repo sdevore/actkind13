@@ -10,7 +10,9 @@ use App\Http\Resources\Act as ActResource;
 use App\Models\Act;
 use Dedoc\Scramble\Attributes\Group;
 use Dedoc\Scramble\Attributes\WithRelations;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -22,6 +24,7 @@ class ActsController extends Controller
     public function index(ActIndexRequest $request): AnonymousResourceCollection
     {
         $query = Act::query()
+            ->visibleTo($request->user())
             ->with(['user', 'appreciates'])
             ->withEngagementCounts()
             ->newestFirst();
@@ -36,10 +39,15 @@ class ActsController extends Controller
         return ActResource::make($act)->response()->setStatusCode(201);
     }
 
-    public function show(Act $act): ActResource
+    public function show(Request $request, Act $act): ActResource
     {
-        $act->load(['user', 'appreciates.user', 'comments.user'])
-            ->loadCount(['appreciates', 'comments']);
+        abort_unless($act->isViewableBy($request->user()), 404);
+
+        $act->load([
+            'user',
+            'appreciates.user',
+            'comments' => fn (HasMany $query) => $query->visibleTo($request->user())->with('user'),
+        ])->loadCount(Act::engagementCounts());
 
         return ActResource::make($act);
     }

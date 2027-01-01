@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Acts;
 
 use App\Enums\ActType;
+use App\Filament\Actions\ModerationActions;
 use App\Filament\Resources\Acts\Pages\CreateAct;
 use App\Filament\Resources\Acts\Pages\EditAct;
 use App\Filament\Resources\Acts\Pages\ListActs;
@@ -82,6 +83,10 @@ class ActResource extends Resource
                     ->label(self::iconLabel('fas-flag', 'Flags'))
                     ->counts('flags')
                     ->sortable(),
+                TextColumn::make('hidden_at')
+                    ->label('Hidden')
+                    ->dateTime()
+                    ->sortable(),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -101,6 +106,8 @@ class ActResource extends Resource
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
+                ModerationActions::hide(),
+                ModerationActions::unhide(),
                 RestoreAction::make(),
             ])
             ->toolbarActions([

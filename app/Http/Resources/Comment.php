@@ -28,6 +28,7 @@ class Comment extends JsonResource
             'body' => $this->body,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+            'hidden_reason' => $this->when($this->hidden_at !== null, fn () => $this->hidden_reason),
         ];
     }
 }

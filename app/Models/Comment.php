@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\Hideable;
 use App\Enums\FlagReason;
 use Carbon\Carbon;
 use Database\Factories\CommentFactory;
@@ -21,12 +22,16 @@ use Illuminate\Validation\UnauthorizedException;
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon $deleted_at
+ * @property Carbon|null $hidden_at
+ * @property int|null $hidden_by
+ * @property string|null $hidden_reason
+ * @property int|null $unhidden_after_flag_id
  */
 #[Hidden(['deleted_at'])]
 class Comment extends Model
 {
     /** @use HasFactory<CommentFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, Hideable, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -88,6 +93,7 @@ class Comment extends Model
             $flag->category = $category;
             $flag->save();
             $flag->alertModerators();
+            $this->hideIfReported($flag);
 
             return $flag;
         }
