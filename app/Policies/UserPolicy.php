@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 class UserPolicy
 {
@@ -68,6 +69,17 @@ class UserPolicy
     private function managesUsers(User $user): bool
     {
         return $user->hasRole(['administrator', 'super-admin']);
+    }
+
+    public function deleteOwnAccount(User $user, User $member): bool|Response
+    {
+        if (! $user->is($member)) {
+            return false;
+        }
+
+        return $member->hasModerationRecord()
+            ? Response::deny(__('This account has a moderation record. To ask for it to be deleted, email :email.', ['email' => config('moderation.appeal_email')]))
+            : true;
     }
 
     public function block(User $user, User $member): bool

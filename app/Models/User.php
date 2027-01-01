@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\BlocksMembers;
+use App\Concerns\Erasable;
 use App\Concerns\Restrictable;
 use App\Enums\StaffRole;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -30,14 +31,16 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $suspension_reason
  * @property Carbon|null $closed_at
  * @property string|null $closed_reason
+ * @property Carbon|null $anonymised_at
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'email_verified_at',
     'two_factor_confirmed_at', 'flag_ct', 'terms_accepted_at', 'terms_version',
-    'suspended_at', 'suspended_until', 'suspension_reason', 'suspended_by', 'closed_at', 'closed_reason', 'closed_by'])]
+    'suspended_at', 'suspended_until', 'suspension_reason', 'suspended_by', 'closed_at', 'closed_reason', 'closed_by', 'anonymised_at'])]
 class User extends Authenticatable implements FilamentUser
 {
     use BlocksMembers;
+    use Erasable;
     use HasApiTokens;
 
     /** @use HasFactory<UserFactory> */
@@ -56,6 +59,7 @@ class User extends Authenticatable implements FilamentUser
         return [
             'email_verified_at' => 'datetime',
             'terms_accepted_at' => 'datetime',
+            'anonymised_at' => 'datetime',
             'password' => 'hashed',
         ];
     }

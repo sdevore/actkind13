@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\ActAppreciationsController;
 use App\Http\Controllers\Api\ActCommentsController;
 use App\Http\Controllers\Api\ActReportsController;
@@ -35,6 +36,9 @@ Route::name('api.')->group(function () {
                 ->name('user.')
                 ->group(function () {
                     Route::get('/', [UserController::class, 'show'])->name('show');
+                    Route::delete('/', [AccountController::class, 'destroy'])
+                        ->middleware('throttle:6,1')
+                        ->name('destroy');
                     Route::post('/logout', LogoutController::class)->name('logout');
                 });
 
