@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\BlocksMembers;
 use App\Concerns\Restrictable;
 use App\Enums\StaffRole;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -36,6 +37,7 @@ use Spatie\Permission\Traits\HasRoles;
     'suspended_at', 'suspended_until', 'suspension_reason', 'suspended_by', 'closed_at', 'closed_reason', 'closed_by'])]
 class User extends Authenticatable implements FilamentUser
 {
+    use BlocksMembers;
     use HasApiTokens;
 
     /** @use HasFactory<UserFactory> */

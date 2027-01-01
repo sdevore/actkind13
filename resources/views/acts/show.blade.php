@@ -51,6 +51,14 @@
             @endcan
 
             @auth
+                @can('block', $act->user)
+                    <div class="mt-2">
+                        <livewire:members.block :member="$act->user" :return-to="route('acts.index')" />
+                    </div>
+                @endcan
+            @endauth
+
+            @auth
                 <div>
                     <livewire:comments.comment-list :act="$act" />
                 </div>

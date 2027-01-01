@@ -69,4 +69,9 @@ class UserPolicy
     {
         return $user->hasRole(['administrator', 'super-admin']);
     }
+
+    public function block(User $user, User $member): bool
+    {
+        return $user->id !== $member->id;
+    }
 }

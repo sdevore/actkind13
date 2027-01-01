@@ -37,6 +37,18 @@ class ActPolicy
     }
 
     /**
+     * Members the author has blocked cannot comment. The refusal does not say why.
+     */
+    public function comment(User $user, Act $act): bool|Response
+    {
+        if ($message = $user->restrictionMessage()) {
+            return Response::deny($message);
+        }
+
+        return $act->user->hasBlocked($user) ? Response::deny(__('You cannot comment on this act.')) : true;
+    }
+
+    /**
      * Determine whether the user can update the model.
      */
     public function update(User $user, Act $act): bool|Response

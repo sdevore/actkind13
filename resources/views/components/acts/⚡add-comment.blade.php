@@ -20,7 +20,7 @@ new class extends Component
 
     public function save(): void
     {
-        $this->authorize('create', Comment::class);
+        $this->authorize('comment', $this->act);
         $comment = $this->act->comment(Auth::user(), $this->body);
 
         session()->flash('status', 'Post successfully updated.');
