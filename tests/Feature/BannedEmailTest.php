@@ -30,7 +30,7 @@ function register(string $email): mixed
         'password' => 'password',
         'password_confirmation' => 'password',
         'terms' => true,
-        'code' => Invitation::factory()->create()->code,
+        'code' => Invitation::factory()->unused()->create()->code,
     ]);
 }
 
