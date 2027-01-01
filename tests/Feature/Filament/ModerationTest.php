@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\FlagOutcome;
 use App\Filament\Resources\Acts\Pages\ListActs;
 use App\Filament\Resources\Comments\Pages\ListComments;
 use App\Filament\Resources\Flags\Pages\ListFlags;
@@ -8,7 +9,6 @@ use App\Models\Comment;
 use App\Models\Flag;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
-use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\Testing\TestAction;
 use Livewire\Livewire;
@@ -40,13 +40,17 @@ test('moderators see flags on acts and comments labelled by type', function () {
         ->assertTableColumnFormattedStateSet('flaggable_type', 'Comment', $commentFlag);
 });
 
-test('moderators can dismiss a flag', function () {
+test('moderators can dismiss a report and the record is kept', function () {
     $flag = flagOn(Act::factory()->create());
 
     Livewire::test(ListFlags::class)
-        ->callAction(TestAction::make(DeleteAction::class)->table($flag));
+        ->callAction(TestAction::make('dismiss')->table($flag), ['note' => 'Nothing unkind here']);
 
-    $this->assertSoftDeleted($flag);
+    expect($flag->fresh())
+        ->outcome->toBe(FlagOutcome::DISMISSED)
+        ->reviewed_by->toBe($this->moderator->id)
+        ->reviewed_at->not->toBeNull()
+        ->review_note->toBe('Nothing unkind here');
 });
 
 test('moderators can remove flagged acts, which removes their comments and flags', function () {

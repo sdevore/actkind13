@@ -2,6 +2,7 @@
 
 namespace App\Concerns;
 
+use App\Enums\FlagOutcome;
 use App\Models\Flag;
 use App\Models\User;
 use App\Notifications\ReportReceived;
@@ -68,6 +69,28 @@ trait Hideable
             'hidden_reason' => null,
             'unhidden_after_flag_id' => $this->flags()->withTrashed()->max('id'),
         ])->save();
+    }
+
+    public function upholdReports(User $moderator, string $reason, ?string $note = null): void
+    {
+        $this->hide($moderator, $reason);
+        $this->closeReports($moderator, FlagOutcome::HIDDEN, $note);
+    }
+
+    public function dismissReports(User $moderator, ?string $note = null): void
+    {
+        $this->unhide();
+        $this->closeReports($moderator, FlagOutcome::DISMISSED, $note);
+    }
+
+    private function closeReports(User $moderator, FlagOutcome $outcome, ?string $note): void
+    {
+        $this->flags()->whereNull('reviewed_at')->update([
+            'outcome' => $outcome->value,
+            'reviewed_at' => now(),
+            'reviewed_by' => $moderator->id,
+            'review_note' => $note,
+        ]);
     }
 
     /**

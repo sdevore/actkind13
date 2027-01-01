@@ -2,16 +2,13 @@
 
 namespace App\Filament\Widgets;
 
-use App\Filament\Resources\Flags\Pages\ListFlags;
+use App\Models\Flag;
 use Filament\Widgets\ChartWidget;
-use Filament\Widgets\Concerns\InteractsWithPageTable;
 use Flowframe\Trend\Trend;
 use Flowframe\Trend\TrendValue;
 
 class FlagsWidget extends ChartWidget
 {
-    use InteractsWithPageTable;
-
     protected ?string $heading = 'Flags';
 
     public ?string $filter = '3months';
@@ -31,17 +28,10 @@ class FlagsWidget extends ChartWidget
         ];
     }
 
-    protected function getTablePage(): string
-    {
-        return ListFlags::class;
-    }
-
     protected function getData(): array
     {
         $filter = $this->filter;
-        $query = $this->getPageTableQuery();
-        $query->getQuery()->orders = [];
-        $query->getQuery()->select([]);
+        $query = Flag::query();
         $data = collect();
         match ($filter) {
             'week' => $data = Trend::query($query)
@@ -61,7 +51,7 @@ class FlagsWidget extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'Flags on Acts',
+                    'label' => 'Reports',
                     'data' => $data->map(fn (TrendValue $value) => $value->aggregate),
                 ],
             ],

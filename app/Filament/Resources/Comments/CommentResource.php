@@ -81,7 +81,7 @@ class CommentResource extends Resource
                 ViewAction::make(),
                 EditAction::make(),
                 ModerationActions::hide(),
-                ModerationActions::unhide(),
+                ModerationActions::dismiss(),
                 RestoreAction::make(),
             ])
             ->toolbarActions([
