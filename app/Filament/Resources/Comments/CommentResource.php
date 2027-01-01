@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Comments;
 
+use App\Filament\Actions\ModerationActions;
 use App\Filament\Resources\Comments\Pages\CreateComment;
 use App\Filament\Resources\Comments\Pages\EditComment;
 use App\Filament\Resources\Comments\Pages\ListComments;
@@ -56,6 +57,10 @@ class CommentResource extends Resource
                     ->label('Comment')
                     ->description(fn (Comment $comment) => $comment->user->name)
                     ->wrap(),
+                TextColumn::make('hidden_at')
+                    ->label('Hidden')
+                    ->dateTime()
+                    ->sortable(),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -75,6 +80,8 @@ class CommentResource extends Resource
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
+                ModerationActions::hide(),
+                ModerationActions::unhide(),
                 RestoreAction::make(),
             ])
             ->toolbarActions([

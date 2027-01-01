@@ -14,12 +14,13 @@ new class extends Component
         if (auth()->check()) {
             $this->showNames = true;
             $this->acts = Act::with(['user'])
+                ->visibleTo(auth()->user())
                 ->where('user_id', '!=', auth()->id())
                 ->newestFirst()
                 ->take(10)
                 ->get();
         } else {
-            $this->acts = Act::withEngagementCounts()->newestFirst()->take(10)->get();
+            $this->acts = Act::visibleTo(null)->withEngagementCounts()->newestFirst()->take(10)->get();
         }
     }
 };

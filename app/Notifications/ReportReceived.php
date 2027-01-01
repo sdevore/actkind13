@@ -18,7 +18,7 @@ class ReportReceived extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public Flag $flag) {}
+    public function __construct(public Flag $flag, public bool $autoHidden = false) {}
 
     /**
      * @return list<string>
@@ -33,8 +33,10 @@ class ReportReceived extends Notification implements ShouldQueue
         $item = $this->flag->flaggable_type === (new Comment)->getMorphClass() ? 'comment' : 'act';
 
         return (new MailMessage)
-            ->subject("New report: {$item}")
-            ->line("A member reported a {$item}.")
+            ->subject($this->autoHidden ? "Urgent: {$item} hidden pending review" : "New report: {$item}")
+            ->line($this->autoHidden
+                ? "Several members reported a {$item}, so it is now hidden until someone reviews it."
+                : "A member reported a {$item}.")
             ->line("Reason: {$this->flag->category->getLabel()}")
             ->action('Review the report', FlagResource::getUrl('view', ['record' => $this->flag], panel: 'admin'));
     }

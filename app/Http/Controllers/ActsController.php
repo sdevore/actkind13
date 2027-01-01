@@ -12,6 +12,7 @@ class ActsController extends Controller
     public function index(ActIndexRequest $request): View
     {
         $query = Act::query()
+            ->visibleTo($request->user())
             ->withEngagementCounts()
             ->newestFirst();
 
@@ -39,6 +40,8 @@ class ActsController extends Controller
 
     public function show(Request $request, Act $act): View
     {
+        abort_unless($act->isViewableBy($request->user()), 404);
+
         return view('acts.show', compact('act'));
     }
 }

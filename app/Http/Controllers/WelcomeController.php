@@ -16,6 +16,7 @@ class WelcomeController extends Controller
         }
 
         $acts = Act::query()
+            ->visibleTo(null)
             ->withEngagementCounts()
             ->limit(10)
             ->get();

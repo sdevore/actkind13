@@ -52,6 +52,14 @@ class ActPolicy
     }
 
     /**
+     * Hide an item from members, or bring it back.
+     */
+    public function moderate(User $user, Act $act): bool
+    {
+        return $user->isModerator();
+    }
+
+    /**
      * Determine whether the user can delete the model.
      */
     public function delete(User $user, Act $act): bool

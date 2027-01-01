@@ -17,6 +17,7 @@ new class extends Component
     {
         $this->comments = Comment::query()
             ->with('act')
+            ->visibleTo(Auth::user())
             ->whereHas('act', function ($query) {
                 $query->where('user_id', Auth::id());
             })

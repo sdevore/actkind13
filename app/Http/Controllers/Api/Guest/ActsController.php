@@ -7,6 +7,7 @@ use App\Http\Requests\ActIndexRequest;
 use App\Http\Resources\Act as ActResource;
 use App\Models\Act;
 use Dedoc\Scramble\Attributes\Group;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 #[Group('Act')]
@@ -18,6 +19,7 @@ class ActsController extends Controller
     public function index(ActIndexRequest $request): AnonymousResourceCollection
     {
         $query = Act::query()
+            ->visibleTo($request->user('sanctum'))
             ->withEngagementCounts()
             ->newestFirst();
 
@@ -28,8 +30,10 @@ class ActsController extends Controller
         return ActResource::collection($request->paginate($query, defaultPerPage: 12));
     }
 
-    public function show(Act $act): ActResource
+    public function show(Request $request, Act $act): ActResource
     {
-        return ActResource::make($act->loadCount(['appreciates', 'comments']));
+        abort_unless($act->isViewableBy($request->user('sanctum')), 404);
+
+        return ActResource::make($act->loadCount(Act::engagementCounts()));
     }
 }

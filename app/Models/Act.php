@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\Hideable;
 use App\Enums\ActType;
 use App\Enums\FlagReason;
 use App\Notifications\ActAppreciated;
@@ -28,11 +29,15 @@ use Illuminate\Validation\UnauthorizedException;
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon $deleted_at
+ * @property Carbon|null $hidden_at
+ * @property int|null $hidden_by
+ * @property string|null $hidden_reason
+ * @property int|null $unhidden_after_flag_id
  */
 class Act extends Model
 {
     /** @use HasFactory<ActFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, Hideable, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -114,7 +119,17 @@ class Act extends Model
     #[Scope]
     protected function withEngagementCounts(Builder $query): void
     {
-        $query->withCount(['appreciates', 'comments']);
+        $query->withCount(self::engagementCounts());
+    }
+
+    /**
+     * Counts shown beside an act. Hidden comments do not count.
+     *
+     * @return array<int|string, mixed>
+     */
+    public static function engagementCounts(): array
+    {
+        return ['appreciates', 'comments' => fn (Builder $query) => $query->whereNull('hidden_at')];
     }
 
     /** @param Builder<Act> $query */
@@ -144,6 +159,7 @@ class Act extends Model
             $flag->category = $category;
             $flag->save();
             $flag->alertModerators();
+            $this->hideIfReported($flag);
 
             return $flag;
         }

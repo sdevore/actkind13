@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Concerns;
+
+use App\Models\Flag;
+use App\Models\User;
+use App\Notifications\ReportReceived;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * Hiding takes an act or comment away from everyone but its author without deleting it. It is separate from
+ * soft deletion so that authors cannot undo it by restoring the item.
+ */
+trait Hideable
+{
+    public function initializeHideable(): void
+    {
+        $this->mergeCasts(['hidden_at' => 'datetime']);
+    }
+
+    public function isHidden(): bool
+    {
+        return $this->hidden_at !== null;
+    }
+
+    /**
+     * Whether this user may open the item directly. Moderators may, so they can review it in context.
+     */
+    public function isViewableBy(?User $user): bool
+    {
+        return ! $this->isHidden() || ($user !== null && ($user->id === $this->user_id || $user->isModerator()));
+    }
+
+    /**
+     * What belongs in a list for this user: everything that is not hidden, plus their own.
+     *
+     * @param  Builder<static>  $query
+     */
+    #[Scope]
+    protected function visibleTo(Builder $query, ?User $user): void
+    {
+        $query->where(function (Builder $query) use ($user) {
+            $query->whereNull($query->qualifyColumn('hidden_at'));
+
+            if ($user !== null) {
+                $query->orWhere($query->qualifyColumn('user_id'), $user->id);
+            }
+        });
+    }
+
+    /**
+     * @param  User|null  $by  null when the item was hidden automatically
+     */
+    public function hide(?User $by, string $reason): void
+    {
+        $this->forceFill(['hidden_at' => now(), 'hidden_by' => $by?->id, 'hidden_reason' => $reason])->save();
+    }
+
+    /**
+     * Reports made up to now no longer count towards hiding the item again.
+     */
+    public function unhide(): void
+    {
+        $this->forceFill([
+            'hidden_at' => null,
+            'hidden_by' => null,
+            'hidden_reason' => null,
+            'unhidden_after_flag_id' => $this->flags()->withTrashed()->max('id'),
+        ])->save();
+    }
+
+    /**
+     * A moderator's report hides an item at once. Members' reports hide it when enough of them agree.
+     */
+    public function hideIfReported(Flag $flag): void
+    {
+        if ($this->isHidden()) {
+            return;
+        }
+
+        if ($flag->user->isModerator()) {
+            $this->hide($flag->user, 'It was reported and is waiting for a moderator to review it.');
+
+            return;
+        }
+
+        $reporters = $this->flags()->where('id', '>', $this->unhidden_after_flag_id ?? 0)->distinct()->count('user_id');
+
+        if ($reporters < config('moderation.auto_hide_report_count')) {
+            return;
+        }
+
+        $this->hide(null, 'It was reported and is waiting for a moderator to review it.');
+
+        $flag->notifyModerators(new ReportReceived($flag, autoHidden: true));
+    }
+}
