@@ -7,7 +7,7 @@ Covers the work of 31 December 2026 and 1 January 2027 (releases v2026.12.31.1 t
 | Tag | Meaning |
 | --- | --- |
 | **[Staging]** | Test on https://dev.actkind.online only. It creates, hides, closes or deletes data. |
-| **[Both]** | Test fully on staging, then repeat as a quick check on https://actkind.online. |
+| **[Both]** | Test fully on staging, then repeat as a quick check on https://actkind.online. Each has one box per environment. |
 | **[Production]** | Only meaningful on production. |
 
 What each environment was running on 1 January 2027:
@@ -44,40 +44,64 @@ When testing is finished, remove the accounts and everything they did, including
 php artisan test-accounts:remove
 ```
 
-- [ ] **[Both]** Remove the test accounts when done
+- **[Both]** Remove the test accounts when done
+  - [ ] Staging
+  - [ ] Production
 
 ## Environment setup
 
-- [x] **[Both]** Queue worker is running (moderation and account emails are queued)
-- [ ] **[Both]** Mail is delivered
-- [x] **[Both]** `MODERATION_BLOCKLIST_KEY` is set (done on 1 January 2027; do not change it later, or old entries stop matching)
-- [ ] **[Both]** Scheduler is on in Laravel Cloud, so expired blocklist entries are pruned (on production, needed once SCI-157 ships)
+- **[Both]** Queue worker is running (moderation and account emails are queued)
+  - [x] Staging
+  - [ ] Production
+- **[Both]** Mail is delivered
+  - [x] Staging
+  - [ ] Production
+- **[Both]** `MODERATION_BLOCKLIST_KEY` is set (done on 1 January 2027; do not change it later, or old entries stop matching)
+  - [x] Staging
+  - [x] Production
+- **[Both]** Scheduler is on in Laravel Cloud, so expired blocklist entries are pruned (on production, needed once SCI-157 ships)
+  - [x] Staging
+  - [ ] Production
 
 ## Web
 
 ### Smoke test after the dependency updates
 
-- [ ] **[Both]** Home, act list, an act page, Terms, Privacy Policy and About load signed out
-- [ ] **[Both]** Log in, dashboard, create an act, comment, appreciate, log out
-- [ ] **[Both]** Admin panel loads at `/admin`
-- [ ] **[Both]** Light and dark appearance still look right
+- **[Both]** Home, act list, an act page, Terms, Privacy Policy and About load signed out
+  - [x] Staging
+  - [ ] Production
+- **[Both]** Log in, dashboard, create an act, comment, appreciate, log out
+  - [x] Staging
+  - [ ] Production
+- **[Both]** Admin panel loads at `/admin`
+  - [x] Staging
+  - [ ] Production
+- **[Both]** Light and dark appearance still look right
+  - [x] Staging
+  - [ ] Production
 
 ### Registration and terms (SCI-151)
 
-- [ ] **[Staging]** Register with a valid invitation and the terms box ticked: account is created
-- [ ] **[Staging]** Register without ticking the box: refused with "Please accept the Terms of Service to create an account."
-- [ ] **[Staging]** Register with a used or made-up code: refused
-- [ ] **[Both]** Terms and Privacy Policy links on the form open, and the wording reads correctly
+- [x] **[Staging]** Register with a valid invitation and the terms box ticked: account is created
+- [x] **[Staging]** Register without ticking the box: refused with "Please accept the Terms of Service to create an account."
+- [x] **[Staging]** Register with a used or made-up code: refused
+- **[Both]** Terms and Privacy Policy links on the form open, and the wording reads correctly
+  - [x] Staging
+  - [ ] Production
 
 ### Reporting (SCI-144, 145, 146, 152)
 
-- [ ] **[Both]** A member can report someone else's act and comment, choosing a reason, with optional details
-- [ ] **[Staging]** No report control on your own act or comment
-- [ ] **[Staging]** Reporting the same item twice shows a warning, not an error
-- [ ] **[Staging]** The 11th report within an hour is refused
-- [ ] **[Staging]** Reporter's name is not shown to the author or to other members
-- [ ] **[Staging]** Author gets no email or notification when reported
-- [ ] **[Both]** First report on an item emails moderators and above. The email names nobody, quotes nothing, and its link opens the report
+- **[Both]** A member can report someone else's act and comment, choosing a reason, with optional details
+  - [x] Staging
+  - [ ] Production
+- [x] **[Staging]** No report control on your own act or comment
+- [x] **[Staging]** Reporting the same item twice shows a warning, not an error
+- [x] **[Staging]** The 11th report within an hour is refused
+- [x] **[Staging]** Reporter's name is not shown to the author or to other members
+- [x] **[Staging]** Author gets no email or notification when reported
+- **[Both]** First report on an item emails moderators and above. The email names nobody, quotes nothing, and its link opens the report
+  - [x] Staging
+  - [ ] Production
 
 ### Hiding and the report queue (SCI-147, 150)
 
@@ -102,7 +126,9 @@ php artisan test-accounts:remove
 
 ### Blocking (SCI-155)
 
-- [ ] **[Both]** Block a member from their act or comment; a confirmation is asked for
+- **[Both]** Block a member from their act or comment; a confirmation is asked for
+  - [ ] Staging
+  - [ ] Production
 - [ ] **[Staging]** Their acts and comments disappear for the blocker, and their act pages do not open
 - [ ] **[Staging]** The blocked member cannot comment on or appreciate the blocker's acts, and is not told about the block
 - [ ] **[Staging]** Settings, Blocked members lists them; Unblock restores everything
@@ -112,7 +138,9 @@ php artisan test-accounts:remove
 - [ ] **[Staging]** Delete with "Delete them with my account": account, acts, comments and appreciations are gone, and a confirmation email arrives
 - [ ] **[Staging]** Delete with "Keep them, without my name": posts remain as "Former member"; the old login fails
 - [ ] **[Staging]** Wrong password is refused
-- [ ] **[Both]** Privacy Policy wording about deletion is correct
+- **[Both]** Privacy Policy wording about deletion is correct
+  - [ ] Staging
+  - [ ] Production
 
 ### Keeping banned members out (SCI-157, admin screens not yet seen in a browser)
 
@@ -125,7 +153,9 @@ php artisan test-accounts:remove
 - [ ] **[Staging]** Only administrators can see and remove entries
 - [ ] **[Staging]** "Stop invitations": member cannot send any, and their unused codes stop working. "Allow invitations" undoes it
 - [ ] **[Staging]** "Invited by" on a report and "Banned invitees" in Users show the right counts
-- [ ] **[Both]** Privacy Policy mentions the two-year record (production after release)
+- **[Both]** Privacy Policy mentions the two-year record (production after release)
+  - [ ] Staging
+  - [ ] Production
 
 ## iOS
 
@@ -133,26 +163,46 @@ TestFlight builds start on **Production**. Switch to **Development** (staging) u
 
 ### Sign-in and launch
 
-- [ ] **[Both]** Sign in and sign out
-- [ ] **[Both]** Two-factor account: code accepted; wrong code shows an error; a recovery code works once only (SCI-159)
+- **[Both]** Sign in and sign out
+  - [ ] Staging
+  - [ ] Production
+- **[Both]** Two-factor account: code accepted; wrong code shows an error; a recovery code works once only (SCI-159)
+  - [ ] Staging
+  - [ ] Production
 - [ ] **[Staging]** Several wrong passwords show "Too many attempts. Wait a minute, then try again." (SCI-159)
-- [ ] **[Both]** "Forgot password?" opens the website (SCI-166)
-- [ ] **[Both]** "Create an account on the web", Terms and Privacy Policy links open without a 404 (SCI-160)
-- [ ] **[Both]** Launch while signed in with no network: you are told you are still signed in, and Try Again works (SCI-163)
+- **[Both]** "Forgot password?" opens the website (SCI-166)
+  - [ ] Staging
+  - [ ] Production
+- **[Both]** "Create an account on the web", Terms and Privacy Policy links open without a 404 (SCI-160)
+  - [ ] Staging
+  - [ ] Production
+- **[Both]** Launch while signed in with no network: you are told you are still signed in, and Try Again works (SCI-163)
+  - [ ] Staging
+  - [ ] Production
 
 ### Profile and privacy
 
-- [ ] **[Both]** Your own email shows on Profile; other members' addresses appear nowhere (SCI-161)
-- [ ] **[Both]** Contact Us opens mail to community@actkind.online (SCI-162)
+- **[Both]** Your own email shows on Profile; other members' addresses appear nowhere (SCI-161)
+  - [ ] Staging
+  - [ ] Production
+- **[Both]** Contact Us opens mail to community@actkind.online (SCI-162)
+  - [ ] Staging
+  - [ ] Production
 
 ### Posting
 
-- [ ] **[Both]** Feed loads; create, edit and delete your own act; comment and appreciate
-- [ ] **[Both]** Edit and delete your own comment (SCI-165)
+- **[Both]** Feed loads; create, edit and delete your own act; comment and appreciate
+  - [ ] Staging
+  - [ ] Production
+- **[Both]** Edit and delete your own comment (SCI-165)
+  - [ ] Staging
+  - [ ] Production
 
 ### Reporting and moderation
 
-- [ ] **[Both]** Report someone else's act (More menu) and comment (comment options); "You reported this" appears and the option goes away (SCI-154)
+- **[Both]** Report someone else's act (More menu) and comment (comment options); "You reported this" appears and the option goes away (SCI-154)
+  - [ ] Staging
+  - [ ] Production
 - [ ] **[Staging]** Send stays disabled with no reason or with details over 255 characters
 - [ ] **[Staging]** The 11th report in an hour shows an understandable message
 - [ ] **[Staging]** A hidden act or comment of yours shows the notice, reason and appeal address (SCI-164)
