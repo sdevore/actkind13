@@ -4,6 +4,7 @@ namespace App\Concerns;
 
 use App\Models\Act;
 use App\Models\Appreciate;
+use App\Models\BannedEmail;
 use App\Models\Comment;
 use App\Models\ContactUs;
 use App\Models\Invitation;
@@ -24,6 +25,11 @@ trait Erasable
     public static function bootErasable(): void
     {
         static::deleting(function (User $user): void {
+            // Before anything goes: both the reports and the invitation are read from what is about to be erased.
+            if ($user->wasRemovedForAbuse()) {
+                BannedEmail::ban($user, $user->closed_reason ?? $user->suspension_reason ?? 'Reports about them were upheld');
+            }
+
             $user->erasePosts();
             $user->erasePersonalData();
         });

@@ -33,6 +33,10 @@ entered, your comments and likes are deleted with it, or kept without your name.
 (it has been reported, suspended or closed) is kept as evidence; email community@ActKind.online to ask for it to be
 deleted.
 
+If an account is closed for abuse, or deleted while it has been suspended or had reports upheld, we keep a scrambled
+(keyed hash) form of its email address, the reason, the date and who invited it, so that the person cannot simply join
+again. We do not keep their name or anything they posted in that record, and it is removed after two years.
+
 We are planning on providing tools that you can use to download any information related to your account.
 
 ## Credit cards

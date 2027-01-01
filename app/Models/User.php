@@ -32,11 +32,12 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $closed_at
  * @property string|null $closed_reason
  * @property Carbon|null $anonymised_at
+ * @property Carbon|null $invites_revoked_at
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'email_verified_at',
     'two_factor_confirmed_at', 'flag_ct', 'terms_accepted_at', 'terms_version',
-    'suspended_at', 'suspended_until', 'suspension_reason', 'suspended_by', 'closed_at', 'closed_reason', 'closed_by', 'anonymised_at'])]
+    'suspended_at', 'suspended_until', 'suspension_reason', 'suspended_by', 'closed_at', 'closed_reason', 'closed_by', 'anonymised_at', 'invites_revoked_at'])]
 class User extends Authenticatable implements FilamentUser
 {
     use BlocksMembers;
@@ -128,6 +129,16 @@ class User extends Authenticatable implements FilamentUser
     public function appreciates(): HasMany
     {
         return $this->hasMany(Appreciate::class);
+    }
+
+    /**
+     * Members they invited who were later removed for abuse.
+     *
+     * @return HasMany<BannedEmail, $this>
+     */
+    public function bannedInvitees(): HasMany
+    {
+        return $this->hasMany(BannedEmail::class, 'invited_by')->current();
     }
 
     /** @return HasMany<Flag, $this> */

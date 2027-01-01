@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
+use App\Models\BannedEmail;
 use App\Models\User;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -33,7 +34,7 @@ class CreateNewUserRequest extends FormRequest
     {
         return [
             ...$this->profileRules(),
-            'email' => [...$this->emailRules(), $this->notAClosedAccount()],
+            'email' => [...$this->emailRules(), $this->notAClosedOrBannedAccount()],
             'password' => $this->passwordRules(),
             'terms' => ['required', 'accepted'],
             'code' => [
@@ -43,20 +44,22 @@ class CreateNewUserRequest extends FormRequest
                 Rule::exists('invitations', 'code')
                     ->whereNull('joined_id')
                     ->whereNull('deleted_at')
-                    // A closed account's unused invitations stop working.
+                    // Unused invitations stop working when the account is closed or loses the right to invite.
                     ->where(fn (Builder $query) => $query->whereNotExists(fn (Builder $closed) => $closed
                         ->from('users')
                         ->whereColumn('users.id', 'invitations.user_id')
-                        ->whereNotNull('users.closed_at'))),
+                        ->where(fn (Builder $stopped) => $stopped
+                            ->whereNotNull('users.closed_at')
+                            ->orWhereNotNull('users.invites_revoked_at')))),
             ],
         ];
     }
 
     /**
-     * The unique rule is case sensitive on the production database, so a closed member could otherwise return
+     * Refused with the same words as a taken address, so as not to say why. The unique rule is case sensitive on the production database, so a closed member could otherwise return
      * by capitalising their address differently.
      */
-    private function notAClosedAccount(): Closure
+    private function notAClosedOrBannedAccount(): Closure
     {
         return function (string $attribute, mixed $value, Closure $fail): void {
             $isClosed = User::query()
@@ -64,7 +67,7 @@ class CreateNewUserRequest extends FormRequest
                 ->whereRaw('lower(email) = ?', [Str::lower((string) $value)])
                 ->exists();
 
-            if ($isClosed) {
+            if ($isClosed || BannedEmail::isBanned((string) $value)) {
                 $fail(__('validation.unique', ['attribute' => 'email']));
             }
         };

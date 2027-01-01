@@ -76,6 +76,10 @@ class Invitation extends Model
 
     public function send(bool $shouldQueue = false): void
     {
+        if (BannedEmail::isBanned($this->email)) {
+            return;
+        }
+
         $this->increment('send_ct');
 
         $mail = Mail::to(new Address($this->email, $this->name))

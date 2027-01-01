@@ -7,6 +7,7 @@ use App\Filament\Resources\Invitations\Pages\EditInvitation;
 use App\Filament\Resources\Invitations\Pages\ListInvitations;
 use App\Filament\Resources\Invitations\Pages\ViewInvitation;
 use App\Models\Invitation;
+use App\Rules\NotBannedEmail;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -43,7 +44,8 @@ class InvitationResource extends Resource
                     ->required(),
                 TextInput::make('email')
                     ->email()
-                    ->required(),
+                    ->required()
+                    ->rule(new NotBannedEmail),
                 MarkdownEditor::make('message')
                     ->label('Personal message to add to invitation email')
                     ->hint('This will be included in the invitation email.')

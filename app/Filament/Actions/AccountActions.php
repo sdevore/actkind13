@@ -22,7 +22,7 @@ class AccountActions
      */
     public static function all(): array
     {
-        return [self::suspend(), self::liftSuspension(), self::close(), self::reopen()];
+        return [self::suspend(), self::liftSuspension(), self::revokeInvites(), self::restoreInvites(), self::close(), self::reopen()];
     }
 
     public static function suspend(): Action
@@ -58,6 +58,31 @@ class AccountActions
             ->visible(fn (User|Flag $record): bool => self::member($record)?->isSuspended() === true)
             ->requiresConfirmation()
             ->action(fn (User|Flag $record) => self::memberOrFail($record)->liftSuspension());
+    }
+
+    public static function revokeInvites(): Action
+    {
+        return Action::make('revokeInvites')
+            ->label('Stop invitations')
+            ->icon('heroicon-o-user-minus')
+            ->color('warning')
+            ->authorize(fn (User|Flag $record): bool => self::can('manageInvites', $record))
+            ->visible(fn (User|Flag $record): bool => self::member($record) !== null && self::member($record)->invites_revoked_at === null)
+            ->requiresConfirmation()
+            ->modalDescription('They cannot send invitations, and the unused ones they sent stop working.')
+            ->action(fn (User|Flag $record) => self::memberOrFail($record)->revokeInvites());
+    }
+
+    public static function restoreInvites(): Action
+    {
+        return Action::make('restoreInvites')
+            ->label('Allow invitations')
+            ->icon('heroicon-o-user-plus')
+            ->color('gray')
+            ->authorize(fn (User|Flag $record): bool => self::can('manageInvites', $record))
+            ->visible(fn (User|Flag $record): bool => self::member($record)?->invites_revoked_at !== null)
+            ->requiresConfirmation()
+            ->action(fn (User|Flag $record) => self::memberOrFail($record)->restoreInvites());
     }
 
     public static function close(): Action
