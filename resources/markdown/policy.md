@@ -23,10 +23,11 @@ Your time zone and IP address are sent from a web browser when visiting ActKind.
 account and use it to adjust all the post times to your local time. We use the IP address to rate-limit a client when
 there are too many requests in a short time period.
 
-If you provide your location with an act of kindness entry this is stored, but it's display is `fuzzed` to different
-extents depending on who is viewing that data and the privacy levels that you have selected for that posting. We do not
-attempt to ascertain location from ip address or other sources only if you explicitly provide it. We are looking at
-other ways of gradually `fuzzing` or degrading the details of location information as time goes by.
+ActKind.online does not currently collect or store your location. Adding a location to an act of kindness is a possible
+future feature. If we add it, it will be optional: we will only store a location you explicitly provide, never one
+worked out from your IP address or other sources. We expect to `fuzz` how it is displayed, depending on who is viewing
+it and the privacy level you choose for that post, and we are looking at ways of gradually degrading its detail as time
+goes by. We will update this policy before any such feature is released.
 
 You can delete your account at any time, from your profile settings or the app. You choose whether the acts you have
 entered, your comments and likes are deleted with it, or kept without your name. An account with a moderation record
