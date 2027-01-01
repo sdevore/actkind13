@@ -23,6 +23,8 @@ class SanctumTokenRequest extends FormRequest
             'email' => ['required', 'email'],
             'password' => ['required'],
             'device_name' => ['required'],
+            'code' => ['nullable', 'string'],
+            'recovery_code' => ['nullable', 'string'],
         ];
     }
 
@@ -34,6 +36,16 @@ class SanctumTokenRequest extends FormRequest
     public function password(): string
     {
         return $this->string('password')->toString();
+    }
+
+    public function code(): ?string
+    {
+        return $this->filled('code') ? $this->string('code')->toString() : null;
+    }
+
+    public function recoveryCode(): ?string
+    {
+        return $this->filled('recovery_code') ? $this->string('recovery_code')->toString() : null;
     }
 
     public function deviceName(): string
