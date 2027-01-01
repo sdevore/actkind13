@@ -32,10 +32,7 @@ class UserPolicy
      */
     public function delete(User $user, User $model): bool
     {
-        return $this->managesUsers($user)
-            && ! $model->isClosed()
-            && $model->suspended_at === null
-            && ! $model->reportsReceived()->withTrashed()->exists();
+        return $this->managesUsers($user) && ! $model->hasModerationRecord();
     }
 
     /**

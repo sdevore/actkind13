@@ -44,6 +44,16 @@ trait Restrictable
     }
 
     /**
+     * Whether deleting this account would destroy evidence: it has been reported, suspended or closed.
+     */
+    public function hasModerationRecord(): bool
+    {
+        return $this->isClosed()
+            || $this->suspended_at !== null
+            || $this->reportsReceived()->withTrashed()->exists();
+    }
+
+    /**
      * What to tell a member who may not post, or null when they may.
      */
     public function restrictionMessage(): ?string

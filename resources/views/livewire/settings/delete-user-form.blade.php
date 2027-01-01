@@ -4,35 +4,48 @@
         <flux:subheading>{{ __('Delete your account and all of its resources') }}</flux:subheading>
     </div>
 
-    <flux:modal.trigger name="confirm-user-deletion">
-        <flux:button variant="danger" x-data="" x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')">
-            {{ __('Delete account') }}
-        </flux:button>
-    </flux:modal.trigger>
+    @if (auth()->user()->hasModerationRecord())
+        <flux:text>
+            {{ __('This account cannot be deleted here because it has a moderation record. To ask for it to be deleted, email') }}
+            <flux:link href="mailto:{{ config('moderation.appeal_email') }}">
+                {{ config('moderation.appeal_email') }}
+            </flux:link>
+        </flux:text>
+    @else
+        <flux:modal.trigger name="confirm-user-deletion">
+            <flux:button
+                variant="danger"
+                x-data=""
+                x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')"
+            >
+                {{ __('Delete account') }}
+            </flux:button>
+        </flux:modal.trigger>
 
-    <flux:modal name="confirm-user-deletion" :show="$errors->isNotEmpty()" focusable class="max-w-lg">
-        <form method="POST" wire:submit="deleteUser" class="space-y-6">
-            <div>
-                <flux:heading size="lg">{{ __('Are you sure you want to delete your account?') }}</flux:heading>
+        <flux:modal name="confirm-user-deletion" :show="$errors->isNotEmpty()" focusable class="max-w-lg">
+            <form method="POST" wire:submit="deleteUser" class="space-y-6">
+                <div>
+                    <flux:heading size="lg">{{ __('Are you sure you want to delete your account?') }}</flux:heading>
 
-                <flux:subheading>
-                    {{
-                        __(
-                            'Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.',
-                        )
-                    }}
-                </flux:subheading>
-            </div>
+                    <flux:subheading>
+                        {{
+                            __(
+                                'Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.',
+                            )
+                        }}
+                    </flux:subheading>
+                </div>
 
-            <flux:input wire:model="password" :label="__('Password')" type="password" viewable />
+                <flux:input wire:model="password" :label="__('Password')" type="password" viewable />
 
-            <div class="flex justify-end space-x-2 rtl:space-x-reverse">
-                <flux:modal.close>
-                    <flux:button variant="filled">{{ __('Cancel') }}</flux:button>
-                </flux:modal.close>
+                <div class="flex justify-end space-x-2 rtl:space-x-reverse">
+                    <flux:modal.close>
+                        <flux:button variant="filled">{{ __('Cancel') }}</flux:button>
+                    </flux:modal.close>
 
-                <flux:button variant="danger" type="submit">{{ __('Delete account') }}</flux:button>
-            </div>
-        </form>
-    </flux:modal>
+                    <flux:button variant="danger" type="submit">{{ __('Delete account') }}</flux:button>
+                </div>
+            </form>
+        </flux:modal>
+    @endif
 </section>
