@@ -48,9 +48,9 @@ php artisan test-accounts:remove
 
 ## Environment setup
 
-- [ ] **[Both]** Queue worker is running (moderation and account emails are queued)
+- [x] **[Both]** Queue worker is running (moderation and account emails are queued)
 - [ ] **[Both]** Mail is delivered
-- [ ] **[Both]** `MODERATION_BLOCKLIST_KEY` is set (done on 1 January 2027; do not change it later, or old entries stop matching)
+- [x] **[Both]** `MODERATION_BLOCKLIST_KEY` is set (done on 1 January 2027; do not change it later, or old entries stop matching)
 - [ ] **[Both]** Scheduler is on in Laravel Cloud, so expired blocklist entries are pruned (on production, needed once SCI-157 ships)
 
 ## Web
