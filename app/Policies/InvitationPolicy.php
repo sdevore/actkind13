@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Invitation;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 class InvitationPolicy
 {
@@ -26,16 +27,24 @@ class InvitationPolicy
     /**
      * Determine whether the user can create models.
      */
-    public function create(User $user): bool
+    public function create(User $user): bool|Response
     {
+        if ($message = $user->restrictionMessage()) {
+            return Response::deny($message);
+        }
+
         return true;
     }
 
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, Invitation $invitation): bool
+    public function update(User $user, Invitation $invitation): bool|Response
     {
+        if ($message = $user->restrictionMessage()) {
+            return Response::deny($message);
+        }
+
         if ($user->id === $invitation->user_id || $user->can('edit invitations')) {
             return true;
         }

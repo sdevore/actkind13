@@ -3,7 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Enums\ActType;
+use App\Models\Act;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class ActStoreRequest extends FormRequest
@@ -13,7 +15,9 @@ class ActStoreRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return ! empty($this->user());
+        Gate::authorize('create', Act::class);
+
+        return true;
     }
 
     /**

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Act;
+use App\Models\Appreciate;
 use Livewire\Component;
 
 new class extends Component
@@ -11,6 +12,8 @@ new class extends Component
 
     public function appreciate(): void
     {
+        $this->authorize('create', [Appreciate::class, $this->act]);
+
         $this->act->appreciate(auth()->user());
 
         $this->act->refresh();

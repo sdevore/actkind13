@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Act;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 class ActPolicy
 {
@@ -26,16 +27,24 @@ class ActPolicy
     /**
      * Determine whether the user can create models.
      */
-    public function create(User $user): bool
+    public function create(User $user): bool|Response
     {
+        if ($message = $user->restrictionMessage()) {
+            return Response::deny($message);
+        }
+
         return true;
     }
 
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, Act $act): bool
+    public function update(User $user, Act $act): bool|Response
     {
+        if ($message = $user->restrictionMessage()) {
+            return Response::deny($message);
+        }
+
         if ($user->id === $act->user_id || $user->can('edit acts')) {
             return true;
         }
@@ -46,8 +55,12 @@ class ActPolicy
     /**
      * Every signed-in member may report someone else's act.
      */
-    public function flag(User $user, Act $act): bool
+    public function flag(User $user, Act $act): bool|Response
     {
+        if ($message = $user->restrictionMessage()) {
+            return Response::deny($message);
+        }
+
         return $user->id !== $act->user_id;
     }
 

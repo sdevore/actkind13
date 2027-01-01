@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Comment;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 class CommentPolicy
 {
@@ -26,16 +27,24 @@ class CommentPolicy
     /**
      * Determine whether the user can create models.
      */
-    public function create(User $user): bool
+    public function create(User $user): bool|Response
     {
+        if ($message = $user->restrictionMessage()) {
+            return Response::deny($message);
+        }
+
         return true;
     }
 
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, Comment $comment): bool
+    public function update(User $user, Comment $comment): bool|Response
     {
+        if ($message = $user->restrictionMessage()) {
+            return Response::deny($message);
+        }
+
         if ($user->id === $comment->user_id || $user->can('edit comments')) {
             return true;
         }
@@ -46,8 +55,12 @@ class CommentPolicy
     /**
      * Every signed-in member may report someone else's comment.
      */
-    public function flag(User $user, Comment $comment): bool
+    public function flag(User $user, Comment $comment): bool|Response
     {
+        if ($message = $user->restrictionMessage()) {
+            return Response::deny($message);
+        }
+
         return $user->id !== $comment->user_id;
     }
 

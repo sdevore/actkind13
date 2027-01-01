@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Comment;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 
 class CommentStoreRequest extends FormRequest
 {
@@ -11,7 +13,9 @@ class CommentStoreRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return ! empty($this->user());
+        Gate::authorize('create', Comment::class);
+
+        return true;
     }
 
     /**

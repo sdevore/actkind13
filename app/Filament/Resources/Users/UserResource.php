@@ -117,6 +117,15 @@ class UserResource extends Resource
                 TextColumn::make('email')
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('account_status')
+                    ->label('Status')
+                    ->badge()
+                    ->state(fn (User $record): ?string => match (true) {
+                        $record->isClosed() => 'Closed',
+                        $record->isSuspended() => 'Suspended',
+                        default => null,
+                    })
+                    ->color(fn (string $state): string => $state === 'Closed' ? 'danger' : 'warning'),
                 TextColumn::make('acts_count')
                     ->label('Acts')
                     ->counts('acts'),
@@ -138,7 +147,8 @@ class UserResource extends Resource
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    // Checked one by one, so members with a moderation record are skipped.
+                    DeleteBulkAction::make()->authorizeIndividualRecords('delete'),
                     BulkAction::make('email')
                         ->authorize('emailAny')
                         ->icon('heroicon-o-envelope')

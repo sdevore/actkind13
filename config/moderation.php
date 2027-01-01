@@ -25,6 +25,18 @@ return [
 
     'auto_hide_report_count' => (int) env('MODERATION_AUTO_HIDE_REPORT_COUNT', 3),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Appeals
+    |--------------------------------------------------------------------------
+    |
+    | Suspension and closure notices tell the member to appeal by emailing this
+    | address.
+    |
+    */
+
+    'appeal_email' => env('MODERATION_APPEAL_EMAIL', 'community@ActKind.online'),
+
     'alert_minimum_role' => env('MODERATION_ALERT_MINIMUM_ROLE', 'moderator'),
 
 ];

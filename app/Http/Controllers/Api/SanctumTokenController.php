@@ -29,6 +29,10 @@ class SanctumTokenController extends Controller
             ]);
         }
 
+        if ($user->isClosed()) {
+            throw ValidationException::withMessages(['email' => [$user->restrictionMessage()]]);
+        }
+
         return [
             'token' => $user->createToken($request->deviceName())->plainTextToken,
         ];
