@@ -46,9 +46,8 @@ new class extends Component
 
     @if ($showForm)
         <div wire:transition>
-            <form wire:submit="save">
-                <label for="body">Comment</label>
-                <input id="comment-body" type="text" wire:model="body" />
+            <form wire:submit="save" class="space-y-3">
+                <flux:textarea wire:model="body" :label="__('Comment')" rows="4" />
 
                 <x-controls.primary-button type="save">Save</x-controls.primary-button>
             </form>
