@@ -33,6 +33,10 @@ class InvitationPolicy
             return Response::deny($message);
         }
 
+        if ($user->invites_revoked_at !== null) {
+            return Response::deny(__('You can no longer send invitations. To appeal, email :email.', ['email' => config('moderation.appeal_email')]));
+        }
+
         return true;
     }
 
@@ -43,6 +47,10 @@ class InvitationPolicy
     {
         if ($message = $user->restrictionMessage()) {
             return Response::deny($message);
+        }
+
+        if ($user->invites_revoked_at !== null) {
+            return Response::deny(__('You can no longer send invitations. To appeal, email :email.', ['email' => config('moderation.appeal_email')]));
         }
 
         if ($user->id === $invitation->user_id || $user->can('edit invitations')) {

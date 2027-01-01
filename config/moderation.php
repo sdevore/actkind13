@@ -37,6 +37,20 @@ return [
 
     'appeal_email' => env('MODERATION_APPEAL_EMAIL', 'community@ActKind.online'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Blocklist
+    |--------------------------------------------------------------------------
+    |
+    | Addresses of members removed for abuse are kept as keyed hashes for this
+    | many years. Changing the key makes existing entries stop matching.
+    |
+    */
+
+    'ban_retention_years' => 2,
+
+    'blocklist_key' => env('MODERATION_BLOCKLIST_KEY', env('APP_KEY')),
+
     'alert_minimum_role' => env('MODERATION_ALERT_MINIMUM_ROLE', 'moderator'),
 
 ];

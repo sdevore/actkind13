@@ -2,9 +2,12 @@
 
 namespace App\Concerns;
 
+use App\Enums\FlagOutcome;
 use App\Enums\StaffRole;
 use App\Models\Act;
+use App\Models\BannedEmail;
 use App\Models\Comment;
+use App\Models\Invitation;
 use App\Models\User;
 use App\Notifications\AccountClosed;
 use App\Notifications\AccountSuspended;
@@ -25,7 +28,7 @@ trait Restrictable
 
     public function initializeRestrictable(): void
     {
-        $this->mergeCasts(['suspended_at' => 'datetime', 'suspended_until' => 'datetime', 'closed_at' => 'datetime']);
+        $this->mergeCasts(['suspended_at' => 'datetime', 'suspended_until' => 'datetime', 'closed_at' => 'datetime', 'invites_revoked_at' => 'datetime']);
     }
 
     public function isClosed(): bool
@@ -51,6 +54,31 @@ trait Restrictable
         return $this->isClosed()
             || $this->suspended_at !== null
             || $this->reportsReceived()->withTrashed()->exists();
+    }
+
+    /**
+     * Whether their address belongs on the blocklist if the account goes.
+     */
+    public function wasRemovedForAbuse(): bool
+    {
+        return $this->isClosed()
+            || $this->suspended_at !== null
+            || $this->reportsReceived()->withTrashed()->where('outcome', FlagOutcome::HIDDEN)->exists();
+    }
+
+    public function inviterId(): ?int
+    {
+        return Invitation::withTrashed()->where('joined_id', $this->id)->value('user_id');
+    }
+
+    public function revokeInvites(): void
+    {
+        $this->forceFill(['invites_revoked_at' => now()])->save();
+    }
+
+    public function restoreInvites(): void
+    {
+        $this->forceFill(['invites_revoked_at' => null])->save();
     }
 
     /**
@@ -131,6 +159,8 @@ trait Restrictable
 
             $this->tokens()->delete();
 
+            BannedEmail::ban($this, $reason);
+
             if (config('session.driver') === 'database') {
                 DB::table(config('session.table'))->where('user_id', $this->id)->delete();
             }
@@ -150,6 +180,8 @@ trait Restrictable
     {
         DB::transaction(function (): void {
             $this->forceFill(['closed_at' => null, 'closed_reason' => null, 'closed_by' => null])->save();
+
+            BannedEmail::lift($this->email);
 
             $visible = ['hidden_at' => null, 'hidden_by' => null, 'hidden_reason' => null];
 

@@ -56,6 +56,11 @@ class UserPolicy
         return $this->managesUsers($user) && $user->staffRank() > $model->staffRank();
     }
 
+    public function manageInvites(User $user, User $model): bool
+    {
+        return $user->isModerator() && $user->staffRank() > $model->staffRank();
+    }
+
     public function deleteAny(User $user): bool
     {
         return $this->managesUsers($user);

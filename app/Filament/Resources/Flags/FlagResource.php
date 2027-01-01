@@ -11,6 +11,7 @@ use App\Filament\Resources\Flags\Pages\ViewFlag;
 use App\Models\Act;
 use App\Models\Comment;
 use App\Models\Flag;
+use App\Models\User;
 use Closure;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\ViewAction;
@@ -65,6 +66,9 @@ class FlagResource extends Resource
                             ->state(fn (Flag $record): string => self::itemText($record))
                             ->columnSpanFull(),
                         TextEntry::make('flaggedUser.name')->label('Author'),
+                        TextEntry::make('inviter')
+                            ->label('Invited by')
+                            ->state(fn (Flag $record): string => self::inviterSummary($record)),
                         TextEntry::make('hidden')
                             ->state(function (Flag $record): string {
                                 $item = $record->flaggable;
@@ -111,6 +115,14 @@ class FlagResource extends Resource
                 TextEntry::make('reviewed_at')->dateTime()->placeholder('-'),
                 TextEntry::make('review_note')->label('Internal note')->placeholder('None')->columnSpanFull(),
             ]);
+    }
+
+    private static function inviterSummary(Flag $flag): string
+    {
+        $author = $flag->flaggedUser;
+        $inviter = $author instanceof User ? User::query()->withCount('bannedInvitees')->find($author->inviterId()) : null;
+
+        return $inviter === null ? 'Unknown' : "{$inviter->name} ({$inviter->banned_invitees_count} of their invitees banned)";
     }
 
     private static function itemText(Flag $flag): string

@@ -133,6 +133,10 @@ class UserResource extends Resource
                     ->label(self::iconLabel('far-comments', 'Comments'))
                     ->counts('comments')
                     ->sortable(),
+                TextColumn::make('banned_invitees_count')
+                    ->label('Banned invitees')
+                    ->counts('bannedInvitees')
+                    ->sortable(),
                 TextColumn::make('reports_received_count')
                     ->label(self::iconLabel('fas-flag', 'Flags'))
                     ->counts('reportsReceived')

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Invitation;
+use App\Rules\NotBannedEmail;
 use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -28,7 +29,7 @@ new class extends Component implements HasSchemas
         return $schema
             ->components([
                 TextInput::make('name')->required(),
-                TextInput::make('email')->email()->required(),
+                TextInput::make('email')->email()->required()->rule(new NotBannedEmail),
                 MarkdownEditor::make('message')
                     ->label('Personal message')
                     ->hint('This will be included in the invitation email.')
