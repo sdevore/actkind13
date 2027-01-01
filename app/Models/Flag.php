@@ -3,13 +3,17 @@
 namespace App\Models;
 
 use App\Enums\FlagReason;
+use App\Enums\StaffRole;
+use App\Notifications\ReportReceived;
 use Carbon\Carbon;
 use Database\Factories\FlagFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Notification;
 
 /**
  * @property int $id
@@ -46,6 +50,7 @@ class Flag extends Model
         'category' => FlagReason::class,
     ];
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -69,5 +74,26 @@ class Flag extends Model
     public function comment(): MorphTo
     {
         return $this->morphTo('flaggable');
+    }
+
+    /**
+     * Email moderators about the first report on an item. Later reports add to the same queue entry, and a
+     * moderator's own report needs no alert.
+     */
+    public function alertModerators(): void
+    {
+        $isFirstReport = self::query()->whereMorphedTo('flaggable', $this->flaggable)->count() === 1;
+
+        if (! $isFirstReport || $this->user->hasAnyRole(StaffRole::MODERATOR->andAbove())) {
+            return;
+        }
+
+        $minimumRole = StaffRole::tryFrom(config('moderation.alert_minimum_role')) ?? StaffRole::MODERATOR;
+
+        $recipients = User::query()
+            ->whereHas('roles', fn (Builder $query) => $query->whereIn('name', $minimumRole->andAbove()))
+            ->get();
+
+        Notification::send($recipients, new ReportReceived($this));
     }
 }

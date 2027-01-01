@@ -87,6 +87,7 @@ class Comment extends Model
             $flag->reason = $reason;
             $flag->category = $category;
             $flag->save();
+            $flag->alertModerators();
 
             return $flag;
         }

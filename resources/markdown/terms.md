@@ -20,7 +20,7 @@ basic community guidelines below. They will also be subject to review if flagged
 other users.
 
 If you are being harassed on ActKind.online, or if you notice someone else being harassed, please contact the
-ActKind.online Community Managers at community@ActKind.online. The ActKind.online team will keep the names of those who
+ActKind.online Community Managers at [community@ActKind.online](mailto:community@ActKind.online). The ActKind.online team will keep the names of those who
 report harassment confidential.
 
 The community guidelines also apply to content that appears on ActKind.online. Our mission is to foster a community that
