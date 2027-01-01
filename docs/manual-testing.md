@@ -24,11 +24,27 @@ Use throwaway accounts on production, and tidy up afterwards. Reports on product
 
 ## Test accounts
 
-- [ ] An administrator
-- [ ] A moderator
-- [ ] Three ordinary members (automatic hiding needs three different reporters)
-- [ ] A member with two-factor authentication on, with recovery codes saved
-- [ ] Spare members and invitations for the suspend, close and delete tests, using addresses whose mail you can read
+Create them with the command below (SCI-173). It prompts for two base email addresses and a common password:
+
+```bash
+php artisan test-accounts:create
+```
+
+Where prompts are not available, such as the Laravel Cloud command runner, pass `--email`, `--blocked-email`, `--password` and `--force`.
+
+- The two base addresses must be different mailboxes. Each account gets a `+test-name` address on one of them.
+- Ordinary mailbox: `admin`, `moderator`, `member1` to `member3` (automatic hiding needs three), `twofactor`, `delete`, `keep`.
+- Blocked mailbox: `suspend`, `close`, `ban`. They count as one address on the blocklist, so run the ban tests one at a time and remove the entry in between.
+- It also prints an unused invitation code, and the two-factor secret and recovery codes.
+- Running it again resets the accounts.
+
+When testing is finished, remove the accounts and everything they did, including accounts registered with their invitations:
+
+```bash
+php artisan test-accounts:remove
+```
+
+- [ ] **[Both]** Remove the test accounts when done
 
 ## Environment setup
 

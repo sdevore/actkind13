@@ -33,11 +33,12 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $closed_reason
  * @property Carbon|null $anonymised_at
  * @property Carbon|null $invites_revoked_at
+ * @property bool $is_test_account
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'email_verified_at',
     'two_factor_confirmed_at', 'flag_ct', 'terms_accepted_at', 'terms_version',
-    'suspended_at', 'suspended_until', 'suspension_reason', 'suspended_by', 'closed_at', 'closed_reason', 'closed_by', 'anonymised_at', 'invites_revoked_at'])]
+    'suspended_at', 'suspended_until', 'suspension_reason', 'suspended_by', 'closed_at', 'closed_reason', 'closed_by', 'anonymised_at', 'invites_revoked_at', 'is_test_account'])]
 class User extends Authenticatable implements FilamentUser
 {
     use BlocksMembers;
@@ -61,6 +62,7 @@ class User extends Authenticatable implements FilamentUser
             'email_verified_at' => 'datetime',
             'terms_accepted_at' => 'datetime',
             'anonymised_at' => 'datetime',
+            'is_test_account' => 'boolean',
             'password' => 'hashed',
         ];
     }
