@@ -31,6 +31,7 @@ class Act extends JsonResource
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'hidden_reason' => $this->when($this->hidden_at !== null, fn () => $this->hidden_reason),
+            'has_reported' => $this->whenHas('has_reported', fn ($value): bool => (bool) $value),
             'appreciates_count' => (int) ($this->appreciates_count ?? 0),
             'comments_count' => (int) ($this->comments_count ?? 0),
             'appreciates' => AppreciateResource::collection($this->whenLoaded('appreciates')),
