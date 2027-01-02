@@ -23,6 +23,11 @@ Your time zone and IP address are sent from a web browser when visiting ActKind.
 account and use it to adjust all the post times to your local time. We use the IP address to rate-limit a client when
 there are too many requests in a short time period.
 
+We use Laravel Nightwatch to monitor errors and performance, and our hosting provider, Laravel Cloud, keeps server
+logs. These record requests to ActKind.online, including your IP address, browser type and country. When you are signed
+in, the monitoring records also include your name, email address and account ID. We use this information only to run,
+secure and fix the service.
+
 ActKind.online does not currently collect or store your location. Adding a location to an act of kindness is a possible
 future feature. If we add it, it will be optional: we will only store a location you explicitly provide, never one
 worked out from your IP address or other sources. We expect to `fuzz` how it is displayed, depending on who is viewing
