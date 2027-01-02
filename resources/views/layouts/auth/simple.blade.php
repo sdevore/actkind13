@@ -3,7 +3,7 @@
 <head>
     @include('partials.head')
 </head>
-<body class="min-h-screen bg-white antialiased dark:bg-linear-to-b dark:from-neutral-950 dark:to-neutral-900 sm:pb-14">
+<body class="min-h-screen bg-white antialiased sm:pb-14 dark:bg-linear-to-b dark:from-neutral-950 dark:to-neutral-900">
     <header class="bg-linear-to-r from-emerald-400 via-green-200 to-teal-400 shadow-xs">
         <div class="mx-auto max-w-7xl px-4 py-3 sm:px-2 lg:px-6">
             <div class="flex items-center justify-between">

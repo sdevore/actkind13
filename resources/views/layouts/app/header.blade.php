@@ -3,7 +3,7 @@
 <head>
     @include('partials.head')
 </head>
-<body class="min-h-screen bg-gradient-to-r from-emerald-400/10 via-green-200/10 to-teal-400/10 font-sans antialiased selection:bg-[#FF2D20] selection:text-white dark:from-emerald-900/80 dark:via-green-800/90 dark:to-teal-800/90 dark:text-slate-200 sm:pb-14">
+<body class="min-h-screen bg-gradient-to-r from-emerald-400/10 via-green-200/10 to-teal-400/10 font-sans antialiased selection:bg-[#FF2D20] selection:text-white sm:pb-14 dark:from-emerald-900/80 dark:via-green-800/90 dark:to-teal-800/90 dark:text-slate-200">
     <flux:header container class="border-b border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
         <flux:sidebar.toggle class="mr-2 lg:hidden" icon="bars-2" inset="left" />
 
