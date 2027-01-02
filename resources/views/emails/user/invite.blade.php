@@ -11,16 +11,6 @@ Thanks,
 {{ $invitation->user->name }} on behalf of {{ config('app.name') }}
 
 <x-mail::panel>
-While site is in early preview you may need to use the following username and password just to access the site:
-
-- **Username:** actkind
-- **Password:** online
-
-If you want to just post a test act of kindness or a test comment you can put `delete_me` in the post or comment and
-before the site is opened up beyond the preview we will remove it. Or you can email me and I can delete it for
-you. Thanks for your understanding and helping us test the site.
-</x-mail::panel>
-<x-mail::panel>
 If you did not request this invitation or do not know {{ $invitation->user->name }} who invited you, please ignore this
 email.
 </x-mail::panel>
