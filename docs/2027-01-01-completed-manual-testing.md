@@ -45,8 +45,8 @@ php artisan test-accounts:remove
 ```
 
 - **[Both]** Remove the test accounts when done
-  - [ ] Staging
-  - [ ] Production
+  - [x] Staging
+  - [x] Production
 
 ## Environment setup
 
@@ -219,37 +219,37 @@ From build 4, TestFlight and App Store builds always use production and have no 
 Production checks need build 5 and two throwaway accounts. Staging checks need a debug build.
 
 - **[Both]** Another member's act and comment menus offer "Block [name]" after Report, and ask for confirmation
-  - [ ] Staging
-  - [ ] Production
+  - [x] Staging
+  - [x] Production
 - **[Both]** After blocking, their acts and comments disappear straight away
-  - [ ] Staging
-  - [ ] Production
+  - [x] Staging
+  - [x] Production
 - **[Both]** Profile, Blocked Members lists them; Unblock brings their posts back
-  - [ ] Staging
-  - [ ] Production
-- [ ] **[Staging]** Block is not offered on your own act or comment
-- [ ] **[Staging]** With nobody blocked, Blocked Members says "No Blocked Members"
+  - [x] Staging
+  - [x] Production
+- [x] **[Staging]** Block is not offered on your own act or comment
+- [x] **[Staging]** With nobody blocked, Blocked Members says "No Blocked Members"
 
 ### Deleting your account in the app (SCI-156, build 5)
 
 Each real deletion uses up an account. Rerun `test-accounts:create` to bring back `delete` and `keep`.
 
 - **[Both]** Delete with "Delete them with my account": the app signs out and says the account was deleted; the posts are gone and the login fails
-  - [ ] Staging
-  - [ ] Production
+  - [x] Staging
+  - [x] Production
 - **[Both]** Delete with "Keep them, without my name": posts remain as "Former member" and the login fails
-  - [ ] Staging
-  - [ ] Production
+  - [x] Staging
+  - [x] Production
 - **[Both]** A confirmation email arrives for each deletion
-  - [ ] Staging
-  - [ ] Production
-- [ ] **[Staging]** A wrong password shows "That password isn't right. Try again." and nothing is deleted
-- [ ] **[Staging]** Repeated attempts show "Too many attempts. Wait a minute, then try again."
-- [ ] **[Staging]** An account with a moderation record is refused and told why
-- [ ] **[Staging]** Delete Account stays disabled with no password, and Cancel on the confirmation deletes nothing
+  - [x] Staging
+  - [x] Production
+- [x] **[Staging]** A wrong password shows "That password isn't right. Try again." and nothing is deleted
+- [x] **[Staging]** Repeated attempts show "Too many attempts. Wait a minute, then try again."
+- [x] **[Staging]** An account with a moderation record is refused and told why
+- [x] **[Staging]** Delete Account stays disabled with no password, and Cancel on the confirmation deletes nothing
 
 ### Report form counter (SCI-175, build 5)
 
 - **[Both]** With one character left or over, it says "1 character"; the counter stays visible above the keyboard
-  - [ ] Staging
-  - [ ] Production
+  - [x] Staging
+  - [x] Production
