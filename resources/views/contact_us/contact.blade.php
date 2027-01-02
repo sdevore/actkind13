@@ -17,6 +17,17 @@
                 >More about ActKind.online</a>
         </p>
     </section>
+    <section class="mx-auto max-w-xl px-2 pt-4 text-slate-700 lg:px-8 dark:text-slate-200">
+        <flux:heading size="lg" level="2">{{ __('Need help?') }}</flux:heading>
+        <p>
+            {{ __('For account problems, reporting a concern or appealing a decision, email') }}
+            <a
+                class="underline"
+                href="mailto:{{ config('moderation.appeal_email') }}"
+                >{{ config('moderation.appeal_email') }}</a
+            >.
+        </p>
+    </section>
     <div class="py-4 pb-20">
         <div class="mx-auto max-w-xl bg-slate-400/10 px-2 shadow lg:px-8">
             <livewire:contact-us.form></livewire:contact-us.form>

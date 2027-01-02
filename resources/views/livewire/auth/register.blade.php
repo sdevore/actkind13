@@ -71,7 +71,7 @@
                 <flux:checkbox name="terms" value="1" :checked="(bool) old('terms')" required />
                 <flux:label>
                     <span>
-                        {{ __('I agree to the') }}
+                        {{ __('I am at least 13, or the minimum age where I live, and I agree to the') }}
                         <flux:link :href="route('terms')" target="_blank">{{ __('Terms of Service') }}</flux:link>
                         {{ __('and') }}
                         <flux:link :href="route('policy')" target="_blank">{{ __('Privacy Policy') }}</flux:link>
