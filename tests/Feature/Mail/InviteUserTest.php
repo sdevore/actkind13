@@ -40,3 +40,12 @@ test('the invitation email does not require registering with the invited address
 
     (new InviteUser($invitation))->assertDontSeeInText('use the same email');
 });
+
+test('the invitation email has no early-preview login or test instructions', function () {
+    $invitation = Invitation::factory()->create();
+
+    (new InviteUser($invitation))
+        ->assertDontSeeInText('early preview')
+        ->assertDontSeeInText('Password:')
+        ->assertDontSeeInText('delete_me');
+});
