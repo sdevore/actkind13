@@ -1,6 +1,6 @@
 # Manual testing: web and iOS
 
-Covers the work of 31 December 2026 and 1 January 2027 (releases v2026.12.31.1 to .5, plus SCI-153, 155, 156 and 157). All are released in v2027.01.01.1. Only test account cleanup is outstanding.
+Covers the work of 31 December 2026 and 1 January 2027 (releases v2026.12.31.1 to .5, plus SCI-153, 155, 156 and 157). All server work is released. Outstanding: the TestFlight build 5 checks at the end, and test account cleanup.
 
 ## Where to test
 
@@ -214,6 +214,42 @@ From build 4, TestFlight and App Store builds always use production and have no 
 - [x] **[Staging]** Block someone on the web: their posts disappear from the app, and they cannot comment on or appreciate yours
 - [x] **[Staging]** A member deleted with posts kept appears as "Former member"
 
-## Not testable yet
+### Blocking in the app (SCI-155, build 5)
 
-The app has no screens for blocking or for deleting your account (the remaining iOS parts of SCI-155 and SCI-156). The server side is ready.
+Production checks need build 5 and two throwaway accounts. Staging checks need a debug build.
+
+- **[Both]** Another member's act and comment menus offer "Block [name]" after Report, and ask for confirmation
+  - [ ] Staging
+  - [ ] Production
+- **[Both]** After blocking, their acts and comments disappear straight away
+  - [ ] Staging
+  - [ ] Production
+- **[Both]** Profile, Blocked Members lists them; Unblock brings their posts back
+  - [ ] Staging
+  - [ ] Production
+- [ ] **[Staging]** Block is not offered on your own act or comment
+- [ ] **[Staging]** With nobody blocked, Blocked Members says "No Blocked Members"
+
+### Deleting your account in the app (SCI-156, build 5)
+
+Each real deletion uses up an account. Rerun `test-accounts:create` to bring back `delete` and `keep`.
+
+- **[Both]** Delete with "Delete them with my account": the app signs out and says the account was deleted; the posts are gone and the login fails
+  - [ ] Staging
+  - [ ] Production
+- **[Both]** Delete with "Keep them, without my name": posts remain as "Former member" and the login fails
+  - [ ] Staging
+  - [ ] Production
+- **[Both]** A confirmation email arrives for each deletion
+  - [ ] Staging
+  - [ ] Production
+- [ ] **[Staging]** A wrong password shows "That password isn't right. Try again." and nothing is deleted
+- [ ] **[Staging]** Repeated attempts show "Too many attempts. Wait a minute, then try again."
+- [ ] **[Staging]** An account with a moderation record is refused and told why
+- [ ] **[Staging]** Delete Account stays disabled with no password, and Cancel on the confirmation deletes nothing
+
+### Report form counter (SCI-175, build 5)
+
+- **[Both]** With one character left or over, it says "1 character"; the counter stays visible above the keyboard
+  - [ ] Staging
+  - [ ] Production
