@@ -3,12 +3,15 @@
 namespace App\Concerns;
 
 use App\Enums\FlagOutcome;
+use App\Models\Comment;
 use App\Models\Flag;
 use App\Models\User;
+use App\Notifications\ContentHidden;
 use App\Notifications\ReportReceived;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Str;
 
 /**
  * Hiding takes an act or comment away from everyone but its author without deleting it. It is separate from
@@ -99,14 +102,43 @@ trait Hideable
 
     public function upholdReports(User $moderator, string $reason, ?string $note = null): void
     {
+        // News to the author unless a moderator already decided it. Hidden pending review is not yet decided.
+        $isNews = ! $this->isHidden() || ($this->flags()->whereNull('reviewed_at')->exists()
+            && ! $this->flags()->where('outcome', FlagOutcome::HIDDEN)->exists());
+
         $this->hide($moderator, $reason);
         $this->closeReports($moderator, FlagOutcome::HIDDEN, $note);
+
+        if ($isNews) {
+            $this->tellAuthorItIsHidden($reason);
+        }
     }
 
     public function dismissReports(User $moderator, ?string $note = null): void
     {
         $this->unhide();
         $this->closeReports($moderator, FlagOutcome::DISMISSED, $note);
+    }
+
+    /**
+     * A closed account has had its own email, so its items are not announced one by one.
+     */
+    private function tellAuthorItIsHidden(string $reason): void
+    {
+        $author = $this->user;
+
+        if ($author === null || $author->isClosed()) {
+            return;
+        }
+
+        $act = $this instanceof Comment ? $this->act : $this;
+
+        $author->notify(new ContentHidden(
+            kind: $this instanceof Comment ? 'comment' : 'act',
+            excerpt: Str::limit(Str::squish($this instanceof Comment ? $this->body : $this->title), 80),
+            reason: $reason,
+            url: $act?->isViewableBy($author) ? route('acts.show', $act) : null,
+        ));
     }
 
     private function closeReports(User $moderator, FlagOutcome $outcome, ?string $note): void

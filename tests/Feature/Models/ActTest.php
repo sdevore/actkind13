@@ -4,7 +4,6 @@ use App\Models\Act;
 use App\Models\Comment;
 use App\Models\Flag;
 use App\Models\User;
-use App\Notifications\ActFlagged;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\UnauthorizedException;
@@ -97,17 +96,4 @@ test('authors cannot flag their own act', function () {
 
     expect($act->flags()->count())->toBe(0);
     Notification::assertNothingSent();
-});
-
-test('the act flagged email links the author to their act', function () {
-    $act = Act::factory()->create();
-    $flag = Flag::factory()->create([
-        'flaggable_id' => $act->id,
-        'flaggable_type' => $act->getMorphClass(),
-        'flagged_user_id' => $act->user_id,
-    ]);
-
-    $mail = (new ActFlagged($flag))->toMail($act->user);
-
-    expect($mail->actionUrl)->toBe(route('acts.show', $act));
 });

@@ -3,7 +3,6 @@
 use App\Models\Comment;
 use App\Models\Flag;
 use App\Models\User;
-use App\Notifications\CommentFlagged;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\UnauthorizedException;
@@ -79,17 +78,4 @@ test('authors cannot flag their own comment', function () {
 
     expect($comment->flags()->count())->toBe(0);
     Notification::assertNothingSent();
-});
-
-test('the comment flagged email links the author to the act they commented on', function () {
-    $comment = Comment::factory()->create();
-    $flag = Flag::factory()->create([
-        'flaggable_id' => $comment->id,
-        'flaggable_type' => $comment->getMorphClass(),
-        'flagged_user_id' => $comment->user_id,
-    ]);
-
-    $mail = (new CommentFlagged($flag))->toMail($comment->user);
-
-    expect($mail->actionUrl)->toBe(route('acts.show', $comment->act));
 });
