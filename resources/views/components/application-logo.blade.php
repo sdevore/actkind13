@@ -1,5 +1,5 @@
-<a href="/" title="AckKind Online home page" aria-label="Go to ActKind Online homepage">
-    <svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" width="291" height="45" viewBox="0 0 291 45">
+<a href="/" class="min-w-0" title="AckKind Online home page" aria-label="Go to ActKind Online homepage">
+    <svg class="h-auto max-w-full" id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" width="291" height="45" viewBox="0 0 291 45">
         <defs>
             <style>
                 .cls-1 {
