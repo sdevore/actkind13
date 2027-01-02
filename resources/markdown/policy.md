@@ -40,6 +40,12 @@ again. We do not keep their name or anything they posted in that record, and it 
 
 We are planning on providing tools that you can use to download any information related to your account.
 
+## Children
+
+ActKind.online accounts are not for anyone under 13, or under a higher minimum age set by the law where they live. If
+you believe a child has an account, email [community@ActKind.online](mailto:community@ActKind.online) and we will remove
+it.
+
 ## Credit cards
 
 ActKind.online uses Stripe for credit card processing. Credit card information is sent directly from your web browser to

@@ -12,6 +12,6 @@ return [
     |
     */
 
-    'terms_version' => '2026-12-31',
+    'terms_version' => '2027-01-01',
 
 ];

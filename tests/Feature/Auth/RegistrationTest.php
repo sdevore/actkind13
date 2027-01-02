@@ -22,6 +22,10 @@ test('registration form asks the user to accept the terms', function () {
         ->assertSee(route('policy'), false);
 });
 
+test('registration form states the minimum age', function () {
+    $this->get(route('register'))->assertSee('I am at least 13, or the minimum age where I live');
+});
+
 test('registration is rejected without accepting the terms', function () {
     $invitation = Invitation::factory()->unused()->create();
 

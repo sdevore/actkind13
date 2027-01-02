@@ -1,5 +1,10 @@
 # Terms of Service
 
+## Who can join
+
+You must be at least 13 years old to have an ActKind.online account. If the law where you live sets a higher minimum
+age, you must be at least that age.
+
 ## ActKind.online community guidelines
 
 At ActKind.online, we believe there needs to be a line between the social network and the content that you share about

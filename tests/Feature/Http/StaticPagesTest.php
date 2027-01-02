@@ -19,6 +19,13 @@ test('the contact page shows the contact form under a Contact Us title', functio
         ->assertSee('kindness@example.com');
 });
 
+test('the contact page tells a signed-out visitor how to get help', function () {
+    $this->get(route('contact-us'))
+        ->assertOk()
+        ->assertSee('Need help?')
+        ->assertSee('href="mailto:'.config('moderation.appeal_email').'"', false);
+});
+
 test('the contact page is rate limited to five requests a minute', function () {
     foreach (range(1, 5) as $attempt) {
         $this->get(route('contact-us'))->assertOk();
