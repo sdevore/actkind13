@@ -34,7 +34,7 @@
     @livewireStyles
     @stack('head_scripts')
 </head>
-<body class="font-sans antialiased">
+<body class="font-sans antialiased sm:pb-14">
     @if (isset($header))
         <header {{ $header->attributes->class(['bg-white shadow-xs dark:bg-gray-800']) }}>
             <div class="mx-auto max-w-7xl px-4 py-3 sm:px-2 lg:px-6">
@@ -51,7 +51,7 @@
                     <x-application-logo class="block h-10 w-auto fill-current text-slate-700" />
 
                     @if (Route::has('login'))
-                        <nav class="-mx-3 justify-end sm:flex sm:flex-1">
+                        <nav class="flex shrink-0 flex-col items-end sm:flex-1 sm:flex-row sm:justify-end">
                             @auth
                                 <a
                                     href="{{ url('/dashboard') }}"
@@ -98,27 +98,7 @@
             {{ $footer }}
         </footer>
     @else
-        <footer class="fixed inset-x-0 bottom-0 flex items-center justify-between border border-t-2 border-neutral-200 bg-linear-to-r from-emerald-400/20 via-green-200/20 to-teal-400/20 p-2 text-center dark:border-neutral-500/50">
-            <span class="text-sm text-slate-500 dark:text-slate-200">&copy; {{ date('Y') }} ActKind . online</span>
-            <span class="mx-2 text-slate-700">
-                <a
-                    href="{{ route('terms') }}"
-                    class="p-2 pr-1 text-sm text-slate-500 hover:rounded-md hover:border hover:border-gray-300 hover:border-gray-300/20 hover:bg-green-600/20 dark:text-slate-200"
-                >
-                    Terms, Conditions and Community Guidelines
-                </a>
-                &bull;
-                <a
-                    href="{{ route('policy') }}"
-                    class="p-2 pl-1 text-sm text-slate-500 hover:rounded-md hover:border hover:border-gray-300 hover:border-gray-300/20 hover:bg-green-600/20 dark:text-slate-200"
-                >
-                    Privacy Policy
-                </a>
-            </span>
-            @env(['local', 'staging'])
-                <span class="text-sm text-slate-500 dark:text-slate-200">Laravel v{{ Illuminate\Foundation\Application::VERSION }} (PHP v{{ PHP_VERSION }})</span>
-            @endenv
-        </footer>
+        <x-site-footer />
     @endif
     <x-display-breakpoint />
     @auth()

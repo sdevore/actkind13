@@ -41,7 +41,7 @@
                 type="text"
                 required
                 autofocus
-                :placeholder="__('You inviteation code here')"
+                :placeholder="__('Your invitation code here')"
             />
 
             <!-- Password -->
